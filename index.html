@@ -8,6 +8,7 @@
 <title>Driver Contact | Admin</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
 :root {
@@ -131,7 +132,7 @@ button:disabled {opacity:.5;cursor:not-allowed}
 }
 
 .driver {
-  padding:16px 0;
+  padding:18px 0;
   border-bottom:1px solid var(--border);
 }
 .driver:last-child {border:0}
@@ -182,6 +183,53 @@ label {
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:0 16px;
+}
+
+.qr-area {
+  margin-top:16px;
+  padding:18px;
+  background:#071426;
+  border:1px solid var(--border);
+  border-radius:12px;
+  text-align:center;
+}
+
+.qr-image {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  background:white;
+  padding:12px;
+  border-radius:10px;
+  margin:12px auto;
+  min-width:204px;
+  min-height:204px;
+}
+
+.qr-image img,
+.qr-image canvas {
+  display:block;
+  max-width:100%;
+  height:auto;
+}
+
+.qr-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:12px;
+}
+
+.qr-actions button {
+  flex:1;
+  min-width:130px;
+}
+
+.qr-link {
+  font-size:12px;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+  margin-top:10px;
 }
 
 @media(max-width:600px) {
@@ -382,6 +430,9 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 "sb_publishable_qFStiR5FZb0PgKTkmhYSFA_BBS4z_UX";
 
+const CONTACT_PAGE =
+"https://lucifer-the-developer.github.io/Driver-Contact-QR-Code/contact.html";
+
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY,
@@ -565,7 +616,6 @@ document.getElementById("driverForm")
 
   try {
 
-    // GET CURRENT ADMIN SESSION
     const {
       data: { session },
       error: sessionError
@@ -577,7 +627,6 @@ document.getElementById("driverForm")
       );
     }
 
-    // CREATE DRIVER WITH AUTHORIZATION HEADER
     const {data,error} =
       await supabaseClient.functions.invoke(
         "create-driver",
@@ -642,6 +691,67 @@ document.getElementById("driverForm")
   }
 
 });
+
+// =================================
+// QR CODE FUNCTIONS
+// =================================
+
+function getDriverContactURL(driverId) {
+  return CONTACT_PAGE + "?id=" + encodeURIComponent(driverId);
+}
+
+function generateDriverQR(container, driverId) {
+
+  if (typeof QRCode === "undefined") {
+    throw new Error("QR Code library could not load. Please refresh the page.");
+  }
+
+  container.innerHTML = "";
+
+  const url = getDriverContactURL(driverId);
+
+  new QRCode(container, {
+    text: url,
+    width: 180,
+    height: 180,
+    colorDark: "#071426",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  return url;
+}
+
+function downloadDriverQR(container, driverName) {
+
+  const canvas = container.querySelector("canvas");
+  const image = container.querySelector("img");
+
+  let imageURL = "";
+
+  if (canvas) {
+    imageURL = canvas.toDataURL("image/png");
+  } else if (image && image.src) {
+    imageURL = image.src;
+  }
+
+  if (!imageURL) {
+    alert("QR Code is not ready. Please try again.");
+    return;
+  }
+
+  const link = document.createElement("a");
+
+  const safeName = (driverName || "Driver")
+    .replace(/[^a-z0-9_-]/gi, "_");
+
+  link.href = imageURL;
+  link.download = "Driver-QR-" + safeName + ".png";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
 
 // =================================
 // LOAD DRIVERS
@@ -714,7 +824,89 @@ async function loadDrivers() {
     reasons.textContent =
       "Contact Reasons: " + (reasonList || "None selected");
 
-    item.append(name,email,phone,whatsapp,reasons);
+    // QR BUTTONS
+    const qrActions = document.createElement("div");
+    qrActions.className = "qr-actions";
+
+    const showButton = document.createElement("button");
+    showButton.className = "primary";
+    showButton.textContent = "Show QR";
+
+    const downloadButton = document.createElement("button");
+    downloadButton.className = "secondary";
+    downloadButton.textContent = "Download QR";
+    downloadButton.disabled = true;
+
+    const qrArea = document.createElement("div");
+    qrArea.className = "qr-area hidden";
+
+    const qrTitle = document.createElement("strong");
+    qrTitle.textContent = "Driver QR Code";
+
+    const qrImage = document.createElement("div");
+    qrImage.className = "qr-image";
+
+    const qrLink = document.createElement("div");
+    qrLink.className = "qr-link";
+    qrLink.textContent = getDriverContactURL(driver.user_id);
+
+    qrArea.append(qrTitle, qrImage, qrLink);
+
+    showButton.addEventListener("click", function() {
+
+      try {
+
+        if (qrArea.classList.contains("hidden")) {
+
+          qrArea.classList.remove("hidden");
+
+          generateDriverQR(qrImage, driver.user_id);
+
+          downloadButton.disabled = false;
+          showButton.textContent = "Hide QR";
+
+        } else {
+
+          qrArea.classList.add("hidden");
+          showButton.textContent = "Show QR";
+
+        }
+
+      } catch(error) {
+        message.textContent = error.message;
+      }
+
+    });
+
+    downloadButton.addEventListener("click", function() {
+
+      try {
+
+        if (!qrImage.querySelector("canvas") &&
+            !qrImage.querySelector("img")) {
+          generateDriverQR(qrImage, driver.user_id);
+        }
+
+        downloadDriverQR(qrImage, driver.full_name);
+
+      } catch(error) {
+        message.textContent = error.message;
+      }
+
+    });
+
+    qrActions.append(showButton, downloadButton);
+
+    item.append(
+      name,
+      email,
+      phone,
+      whatsapp,
+      reasons,
+      qrActions,
+      qrArea
+    );
+
     list.appendChild(item);
 
   });
