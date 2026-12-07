@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071426">
+<title>Driver Contact</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --bg:#071426;
+  --card:#10243d;
+  --blue:#2f80ed;
+  --text:#f4f7fb;
+  --muted:#a9b8ca;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  min-height:100vh;
+  padding:25px 15px;
+  font-family:Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at top right,#153d68,transparent 45%),
+    var(--bg);
+}
+
+.container {
+  max-width:460px;
+  margin:35px auto;
+}
+
+.card {
+  background:rgba(16,36,61,.88);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:22px;
+  padding:28px;
+  box-shadow:0 15px 45px rgba(0,0,0,.3);
+  backdrop-filter:blur(15px);
+}
+
+.header {
+  text-align:center;
+  margin-bottom:28px;
+}
+
+.logo {
+  font-size:42px;
+  margin-bottom:10px;
+}
+
+h1 {
+  font-size:27px;
+  margin:0 0 10px;
+}
+
+.subtitle {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.5;
+}
+
+.driver-name {
+  font-size:21px;
+  font-weight:bold;
+  margin-top:12px;
+  color:#7eb8ff;
+}
+
+.contact-button {
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:13px;
+  padding:17px;
+  margin-top:13px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:13px;
+  background:#102b49;
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  text-decoration:none;
+}
+
+.contact-button:hover {
+  background:#183c63;
+}
+
+.contact-button .symbol {
+  font-size:23px;
+}
+
+.call {
+  background:linear-gradient(135deg,#1769c7,#2f80ed);
+}
+
+.whatsapp {
+  background:linear-gradient(135deg,#087d48,#16a765);
+}
+
+.section-title {
+  margin:25px 0 8px;
+  font-size:18px;
+}
+
+.reason-button {
+  width:100%;
+  display:block;
+  text-align:left;
+  margin-top:10px;
+  padding:15px;
+  color:white;
+  background:#0a1d33;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:11px;
+  font-size:15px;
+  cursor:pointer;
+}
+
+.reason-button:hover {
+  border-color:var(--blue);
+  background:#153354;
+}
+
+.hidden {
+  display:none !important;
+}
+
+.status {
+  text-align:center;
+  color:#ffaaaa;
+  padding:15px 0;
+  line-height:1.5;
+}
+
+.footer {
+  text-align:center;
+  color:#8195ad;
+  font-size:12px;
+  margin-top:25px;
+}
+
+.back-button {
+  display:block;
+  width:100%;
+  padding:12px;
+  margin-top:15px;
+  border:1px solid rgba(255,255,255,.15);
+  background:transparent;
+  color:white;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+@media(max-width:480px) {
+  .card { padding:23px; }
+  .container { margin:15px auto; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="card">
+
+  <div class="header">
+    <div class="logo">🚘</div>
+    <h1>Driver Contact</h1>
+    <div class="subtitle">
+      Contact the vehicle driver
+    </div>
+    <div class="driver-name" id="driverName">
+      Loading...
+    </div>
+  </div>
+
+  <!-- CONTACT METHODS -->
+  <div id="contactMethods" class="hidden">
+
+    <a class="contact-button call" id="callButton">
+      <span class="symbol">📞</span>
+      Call Driver
+    </a>
+
+    <button class="contact-button" id="messageButton">
+      <span class="symbol">💬</span>
+      Message
+    </button>
+
+    <button class="contact-button whatsapp" id="whatsappButton">
+      <span class="symbol">🟢</span>
+      WhatsApp
+    </button>
+
+  </div>
+
+  <!-- REASONS -->
+  <div id="reasonSection" class="hidden">
+
+    <h2 class="section-title">Select Contact Reason</h2>
+
+    <p class="subtitle">
+      Please select why you want to contact this driver.
+    </p>
+
+    <div id="reasonList"></div>
+
+    <button class="back-button" id="backButton">
+      ← Back to Contact Options
+    </button>
+
+  </div>
+
+  <div id="status" class="status"></div>
+
+  <div class="footer">
+    DriverContact
+  </div>
+
+</div>
+</div>
+
+<script>
+const SUPABASE_URL =
+  "https://yzkkpqaaimwuekblkacl.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_qFStiR5FZb0PgKTkmhYSFA_BBS4z_UX";
+
+const supabaseClient = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let driver = null;
+let selectedMethod = null;
+
+const params = new URLSearchParams(location.search);
+const driverId = params.get("id");
+
+const methods = document.getElementById("contactMethods");
+const reasonSection = document.getElementById("reasonSection");
+const statusBox = document.getElementById("status");
+
+function normalizeWhatsApp(number) {
+  let value = String(number || "").replace(/\D/g, "");
+
+  if (value.startsWith("0")) {
+    value = "94" + value.substring(1);
+  }
+
+  return value;
+}
+
+function showError(message) {
+  statusBox.textContent = message;
+}
+
+async function loadDriver() {
+  if (!driverId) {
+    showError("Invalid QR Code. Driver ID is missing.");
+    document.getElementById("driverName").textContent =
+      "Driver not found";
+    return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "get_driver_contact",
+      { p_user_id: driverId }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      throw new Error("Driver details could not be found.");
+    }
+
+    driver = data[0];
+
+    document.getElementById("driverName").textContent =
+      driver.full_name || "Driver";
+
+    document.getElementById("callButton").href =
+      "tel:" + driver.phone;
+
+    methods.classList.remove("hidden");
+    statusBox.textContent = "";
+
+  } catch (error) {
+    console.error(error);
+    showError("Unable to load driver details. Please try again.");
+  }
+}
+
+function showReasons(method) {
+  selectedMethod = method;
+
+  methods.classList.add("hidden");
+  reasonSection.classList.remove("hidden");
+
+  const list = document.getElementById("reasonList");
+  list.innerHTML = "";
+
+  const reasons = Array.isArray(driver.contact_reasons)
+    ? driver.contact_reasons
+    : [];
+
+  if (reasons.length === 0) {
+    list.textContent = "No contact reasons are available.";
+    return;
+  }
+
+  reasons.forEach(reason => {
+    const button = document.createElement("button");
+    button.className = "reason-button";
+    button.textContent = "➜  " + reason;
+
+    button.addEventListener("click", () => {
+      sendMessage(reason);
+    });
+
+    list.appendChild(button);
+  });
+}
+
+function sendMessage(reason) {
+  const message = "Hello, I would like to inform you: " + reason;
+
+  if (selectedMethod === "whatsapp") {
+    const number = normalizeWhatsApp(
+      driver.whatsapp_number || driver.phone
+    );
+
+    if (!number) {
+      showError("WhatsApp number is unavailable.");
+      return;
+    }
+
+    const url =
+      "https://wa.me/" + number +
+      "?text=" + encodeURIComponent(message);
+
+    window.location.href = url;
+
+  } else if (selectedMethod === "message") {
+    const phone = driver.phone;
+
+    window.location.href =
+      "sms:" + phone +
+      "?body=" + encodeURIComponent(message);
+  }
+}
+
+document.getElementById("messageButton").addEventListener(
+  "click",
+  () => showReasons("message")
+);
+
+document.getElementById("whatsappButton").addEventListener(
+  "click",
+  () => showReasons("whatsapp")
+);
+
+document.getElementById("backButton").addEventListener(
+  "click",
+  () => {
+    reasonSection.classList.add("hidden");
+    methods.classList.remove("hidden");
+    selectedMethod = null;
+  }
+);
+
+loadDriver();
+</script>
+
+</body>
+</html>
