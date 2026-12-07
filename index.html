@@ -1,0 +1,300 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071426">
+<title>Driver Contact | Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --bg:#071426;
+  --card:#10243d;
+  --blue:#2f80ed;
+  --text:#f4f7fb;
+  --muted:#a9b8ca;
+  --border:#233b57;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+.container {
+  max-width:1000px;
+  margin:auto;
+  padding:25px 18px;
+}
+.logo {
+  font-size:25px;
+  font-weight:bold;
+  margin-bottom:30px;
+}
+.logo span {color:var(--blue)}
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:24px;
+  margin-bottom:20px;
+}
+.login {
+  max-width:420px;
+  margin:70px auto;
+}
+h2 {margin-top:0}
+input {
+  width:100%;
+  padding:14px;
+  margin:9px 0 16px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:#071426;
+  color:white;
+  font-size:16px;
+}
+button {
+  padding:13px 18px;
+  border:0;
+  border-radius:9px;
+  background:var(--blue);
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover {opacity:.9}
+.secondary {background:#29415f}
+.top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.muted {color:var(--muted)}
+.stat {
+  font-size:30px;
+  font-weight:bold;
+  margin-top:12px;
+}
+.driver {
+  padding:16px 0;
+  border-bottom:1px solid var(--border);
+}
+.driver:last-child {border:0}
+.hidden {display:none}
+.message {
+  color:#ff8585;
+  font-size:14px;
+  margin-top:12px;
+  overflow-wrap:anywhere;
+}
+.success {color:#63d99b}
+@media(max-width:500px) {
+  .container {padding:18px 12px}
+  .login {margin:40px auto}
+  .card {padding:19px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="logo">Driver<span>Contact</span></div>
+
+<!-- ADMIN LOGIN -->
+<div id="loginSection" class="card login">
+  <h2>Admin Login</h2>
+  <p class="muted">Sign in to manage your drivers.</p>
+
+  <form id="loginForm">
+    <label>Email Address</label>
+    <input type="email" id="email"
+      placeholder="Admin email" required>
+
+    <label>Password</label>
+    <input type="password" id="password"
+      placeholder="Password" required>
+
+    <button type="submit" style="width:100%">
+      Login
+    </button>
+  </form>
+  <div id="loginMessage" class="message"></div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+
+  <div class="top">
+    <div>
+      <h2>Admin Dashboard</h2>
+      <p class="muted">Manage your driver accounts</p>
+    </div>
+    <button class="secondary" onclick="logout()">
+      Logout
+    </button>
+  </div>
+
+  <div class="card">
+    <p class="muted">Total Drivers</p>
+    <div class="stat" id="driverCount">0</div>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <h2>Driver List</h2>
+      <button onclick="loadDrivers()">Refresh</button>
+    </div>
+    <div id="driverList" class="muted">
+      Loading drivers...
+    </div>
+  </div>
+
+  <div id="dashboardMessage" class="message"></div>
+</div>
+
+</div>
+
+<script>
+// SUPABASE CONNECTION
+const SUPABASE_URL =
+"https://yzkkpqaaimwuekblkacl.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_qFStiR5FZb0PgKTkmhYSFA_BBS4z_UX";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loginSection = document.getElementById("loginSection");
+const dashboard = document.getElementById("dashboard");
+
+function showLogin() {
+  loginSection.classList.remove("hidden");
+  dashboard.classList.add("hidden");
+}
+
+function showDashboard() {
+  loginSection.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+}
+
+async function checkAdmin() {
+  const {data: {user}} =
+    await supabaseClient.auth.getUser();
+
+  if (!user) {
+    showLogin();
+    return;
+  }
+
+  const {data, error} = await supabaseClient
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (error || !data || data.role !== "admin") {
+    await supabaseClient.auth.signOut();
+    showLogin();
+    document.getElementById("loginMessage").textContent =
+      "Access denied. Admin account required.";
+    return;
+  }
+
+  showDashboard();
+  loadDrivers();
+}
+
+document.getElementById("loginForm")
+.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const msg = document.getElementById("loginMessage");
+
+  msg.textContent = "Signing in...";
+
+  const {error} = await supabaseClient.auth
+    .signInWithPassword({email, password});
+
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  msg.textContent = "";
+  await checkAdmin();
+});
+
+async function loadDrivers() {
+  const list = document.getElementById("driverList");
+  const message = document.getElementById("dashboardMessage");
+
+  list.textContent = "Loading...";
+  message.textContent = "";
+
+  const {data, error} = await supabaseClient
+    .from("driver_details")
+    .select("user_id,full_name,phone,whatsapp_number")
+    .order("created_at", {ascending:false});
+
+  if (error) {
+    list.textContent = "Could not load drivers.";
+    message.textContent = error.message;
+    return;
+  }
+
+  document.getElementById("driverCount").textContent =
+    data.length;
+
+  if (data.length === 0) {
+    list.textContent = "No drivers added yet.";
+    return;
+  }
+
+  list.innerHTML = "";
+
+  data.forEach(driver => {
+    const item = document.createElement("div");
+    item.className = "driver";
+
+    const name = document.createElement("strong");
+    name.textContent = driver.full_name || "Unnamed Driver";
+
+    const phone = document.createElement("p");
+    phone.className = "muted";
+    phone.textContent = "Phone: " + (driver.phone || "Not added");
+
+    const whatsapp = document.createElement("p");
+    whatsapp.className = "muted";
+    whatsapp.textContent = "WhatsApp: " +
+      (driver.whatsapp_number || "Not added");
+
+    item.append(name, phone, whatsapp);
+    list.appendChild(item);
+  });
+}
+
+async function logout() {
+  await supabaseClient.auth.signOut();
+  showLogin();
+}
+
+checkAdmin();
+</script>
+
+</body>
+</html>
+```
