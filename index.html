@@ -26,6 +26,7 @@ body {
   background:var(--bg);
   color:var(--text);
   font-family:Arial,sans-serif;
+  min-height:100vh;
 }
 
 .driver-animation {
@@ -36,9 +37,8 @@ body {
   height:auto;
   z-index:0;
   pointer-events:none;
-  opacity:0.95;
+  opacity:.95;
   animation:driverFloat 4s ease-in-out infinite;
-  transform-origin:center;
   will-change:transform;
 }
 
@@ -74,13 +74,12 @@ body {
 .login {
   max-width:420px;
   margin:70px auto;
-  background:rgba(16,36,61,0.68);
+  background:rgba(16,36,61,.68);
   backdrop-filter:blur(18px);
   -webkit-backdrop-filter:blur(18px);
-  border:1px solid rgba(255,255,255,0.15);
-  box-shadow:
-    0 8px 40px rgba(0,0,0,0.3),
-    inset 0 1px 0 rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 8px 40px rgba(0,0,0,.3),
+             inset 0 1px 0 rgba(255,255,255,.08);
   border-radius:20px;
 }
 
@@ -118,18 +117,16 @@ button:disabled {
 #loginForm button,
 #resetForm button {
   background:linear-gradient(135deg,#2f80ed,#1764ce);
-  box-shadow:
-    0 0 12px rgba(47,128,237,0.45),
-    0 0 28px rgba(47,128,237,0.2);
-  transition:all 0.3s ease;
+  box-shadow:0 0 12px rgba(47,128,237,.45),
+             0 0 28px rgba(47,128,237,.2);
+  transition:all .3s ease;
 }
 
 #loginForm button:hover,
 #resetForm button:hover {
   transform:translateY(-2px);
-  box-shadow:
-    0 0 18px rgba(47,128,237,0.7),
-    0 0 38px rgba(47,128,237,0.35);
+  box-shadow:0 0 18px rgba(47,128,237,.7),
+             0 0 38px rgba(47,128,237,.35);
 }
 
 .secondary {background:#29415f}
@@ -180,7 +177,7 @@ button:disabled {
     width:125px;
     right:0;
     bottom:5px;
-    opacity:0.35;
+    opacity:.35;
   }
   .logo {
     font-size:22px;
@@ -207,7 +204,7 @@ button:disabled {
 
 <div class="logo">Driver<span>Contact</span></div>
 
-<!-- ADMIN LOGIN -->
+<!-- LOGIN -->
 <div id="loginSection" class="card login">
   <h2>Admin Login</h2>
   <p class="muted">Sign in to manage your drivers.</p>
@@ -215,13 +212,14 @@ button:disabled {
   <form id="loginForm">
     <label>Email Address</label>
     <input type="email" id="email"
-      placeholder="Admin email" required>
+           placeholder="Admin email" required>
 
     <label>Password</label>
     <input type="password" id="password"
-      placeholder="Password" required>
+           placeholder="Password" required>
 
-    <button type="submit" style="width:100%">
+    <button type="submit" id="loginButton"
+            style="width:100%">
       Login
     </button>
   </form>
@@ -237,16 +235,16 @@ button:disabled {
   <form id="resetForm">
     <label>New Password</label>
     <input type="password" id="newPassword"
-      placeholder="New password"
-      minlength="6" required>
+           placeholder="New password"
+           minlength="6" required>
 
     <label>Confirm New Password</label>
     <input type="password" id="confirmPassword"
-      placeholder="Confirm new password"
-      minlength="6" required>
+           placeholder="Confirm new password"
+           minlength="6" required>
 
     <button type="submit" id="resetButton"
-      style="width:100%" disabled>
+            style="width:100%" disabled>
       Update Password
     </button>
   </form>
@@ -263,7 +261,7 @@ button:disabled {
       <p class="muted">Manage your driver accounts</p>
     </div>
 
-    <button class="secondary" onclick="logout()">
+    <button class="secondary" id="logoutButton">
       Logout
     </button>
   </div>
@@ -276,7 +274,7 @@ button:disabled {
   <div class="card">
     <div class="top">
       <h2>Driver List</h2>
-      <button onclick="loadDrivers()">Refresh</button>
+      <button id="refreshButton">Refresh</button>
     </div>
 
     <div id="driverList" class="muted">
@@ -290,7 +288,10 @@ button:disabled {
 </div>
 
 <script>
+// =================================
 // SUPABASE CONNECTION
+// =================================
+
 const SUPABASE_URL =
 "https://yzkkpqaaimwuekblkacl.supabase.co";
 
@@ -299,24 +300,45 @@ const SUPABASE_KEY =
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
 );
 
-const loginSection = document.getElementById("loginSection");
-const resetSection = document.getElementById("resetSection");
-const dashboard = document.getElementById("dashboard");
+// =================================
+// ELEMENTS
+// =================================
 
-const resetButton = document.getElementById("resetButton");
-const resetMessage = document.getElementById("resetMessage");
+const loginSection =
+document.getElementById("loginSection");
+
+const resetSection =
+document.getElementById("resetSection");
+
+const dashboard =
+document.getElementById("dashboard");
+
+const loginMessage =
+document.getElementById("loginMessage");
+
+const resetMessage =
+document.getElementById("resetMessage");
+
+const resetButton =
+document.getElementById("resetButton");
 
 let recoveryReady = false;
+let pageInitialized = false;
 
-const recoveryRequested =
-  window.location.hash.includes("type=recovery") ||
-  new URLSearchParams(window.location.search)
-    .get("type") === "recovery";
+// =================================
+// PAGE DISPLAY
+// =================================
 
-// PAGE DISPLAY FUNCTIONS
 function showLogin() {
   loginSection.classList.remove("hidden");
   resetSection.classList.add("hidden");
@@ -335,86 +357,136 @@ function showDashboard() {
   dashboard.classList.remove("hidden");
 }
 
-// LISTEN FOR PASSWORD RECOVERY
-supabaseClient.auth.onAuthStateChange(
-  (event, session) => {
+// =================================
+// ADMIN CHECK
+// =================================
 
-    if (
-      event === "PASSWORD_RECOVERY" ||
-      (recoveryRequested && session)
-    ) {
-      recoveryReady = true;
-      showReset();
-
-      resetButton.disabled = false;
-
-      resetMessage.textContent =
-        "Enter your new password.";
-      resetMessage.className = "message success";
-    }
-  }
-);
-
-// CHECK ADMIN ACCOUNT
 async function checkAdmin() {
-  const {data: {user}} =
+
+  const {data: {user}, error: userError} =
     await supabaseClient.auth.getUser();
 
-  if (!user) {
+  if (userError || !user) {
     showLogin();
+    loginMessage.textContent =
+      "Login session error: " +
+      (userError?.message || "User not found");
     return;
   }
 
   const {data, error} = await supabaseClient
     .from("profiles")
-    .select("role")
+    .select("id,email,role")
     .eq("id", user.id)
-    .single();
+    .maybeSingle();
 
-  if (error || !data || data.role !== "admin") {
-    await supabaseClient.auth.signOut();
+  if (error) {
     showLogin();
-
-    document.getElementById("loginMessage").textContent =
-      "Access denied. Admin account required.";
-
+    loginMessage.textContent =
+      "Profile database error: " + error.message;
     return;
   }
 
+  if (!data) {
+    showLogin();
+    loginMessage.textContent =
+      "No profile found for this account. User ID: " +
+      user.id;
+    return;
+  }
+
+  if (String(data.role).trim().toLowerCase() !== "admin") {
+    showLogin();
+    loginMessage.textContent =
+      "Wrong role: " + data.role +
+      " | Email: " + data.email;
+    return;
+  }
+
+  loginMessage.textContent = "";
   showDashboard();
-  loadDrivers();
+  await loadDrivers();
 }
 
+// =================================
 // LOGIN
+// =================================
+
 document.getElementById("loginForm")
 .addEventListener("submit", async function(e) {
 
   e.preventDefault();
 
   const email =
-    document.getElementById("email").value;
+    document.getElementById("email").value.trim();
 
   const password =
     document.getElementById("password").value;
 
-  const msg =
-    document.getElementById("loginMessage");
+  const button =
+    document.getElementById("loginButton");
 
-  msg.textContent = "Signing in...";
+  button.disabled = true;
+  button.textContent = "Signing in...";
+  loginMessage.textContent = "";
 
-  const {error} = await supabaseClient.auth
+  const {data, error} = await supabaseClient.auth
     .signInWithPassword({email, password});
 
+  button.disabled = false;
+  button.textContent = "Login";
+
   if (error) {
-    msg.textContent = error.message;
+    loginMessage.textContent = error.message;
     return;
   }
 
-  msg.textContent = "";
+  if (!data.user) {
+    loginMessage.textContent = "User not found.";
+    return;
+  }
+
   await checkAdmin();
 });
 
-// PASSWORD RESET
+// =================================
+// PASSWORD RECOVERY
+// =================================
+
+function isRecoveryUrl() {
+  const hash = new URLSearchParams(
+    window.location.hash.substring(1)
+  );
+
+  const query = new URLSearchParams(
+    window.location.search
+  );
+
+  return hash.get("type") === "recovery" ||
+         query.get("type") === "recovery";
+}
+
+supabaseClient.auth.onAuthStateChange(
+  (event, session) => {
+
+    if (event === "PASSWORD_RECOVERY") {
+      recoveryReady = true;
+      showReset();
+
+      resetButton.disabled = false;
+      resetMessage.textContent =
+        "Enter your new password.";
+      resetMessage.className =
+        "message success";
+    }
+
+  }
+);
+
+// =================================
+// UPDATE PASSWORD
+// =================================
+
 document.getElementById("resetForm")
 .addEventListener("submit", async function(e) {
 
@@ -422,7 +494,7 @@ document.getElementById("resetForm")
 
   if (!recoveryReady) {
     resetMessage.textContent =
-      "Reset link is not ready. Please request a new reset email.";
+      "Reset link is not ready. Request a new reset email.";
     return;
   }
 
@@ -448,7 +520,7 @@ document.getElementById("resetForm")
   resetButton.textContent = "Updating...";
 
   const {error} = await supabaseClient.auth
-    .updateUser({password:password});
+    .updateUser({password});
 
   if (error) {
     resetMessage.textContent = error.message;
@@ -458,14 +530,12 @@ document.getElementById("resetForm")
   }
 
   resetMessage.textContent =
-    "Password updated successfully! Please login with your new password.";
+    "Password updated successfully! Please login.";
 
   resetMessage.className = "message success";
 
-  // Sign out after successful password update
   await supabaseClient.auth.signOut();
 
-  // Remove recovery tokens from browser URL
   window.history.replaceState(
     {},
     document.title,
@@ -473,24 +543,23 @@ document.getElementById("resetForm")
   );
 
   recoveryReady = false;
-
   document.getElementById("resetForm").reset();
 
   resetButton.textContent = "Update Password";
 
   setTimeout(() => {
     showLogin();
-
-    document.getElementById("loginMessage").textContent =
+    loginMessage.textContent =
       "Password updated successfully. Please login.";
-    document.getElementById("loginMessage").className =
-      "message success";
-
+    loginMessage.className = "message success";
   }, 1500);
 
 });
 
+// =================================
 // LOAD DRIVERS
+// =================================
+
 async function loadDrivers() {
 
   const list =
@@ -509,14 +578,15 @@ async function loadDrivers() {
 
   if (error) {
     list.textContent = "Could not load drivers.";
-    message.textContent = error.message;
+    message.textContent =
+      "Driver database error: " + error.message;
     return;
   }
 
   document.getElementById("driverCount").textContent =
     data.length;
 
-  if (data.length === 0) {
+  if (!data.length) {
     list.textContent = "No drivers added yet.";
     return;
   }
@@ -549,49 +619,69 @@ async function loadDrivers() {
   });
 }
 
+// =================================
 // LOGOUT
+// =================================
+
 async function logout() {
   await supabaseClient.auth.signOut();
   showLogin();
+  loginMessage.textContent = "Logged out successfully.";
+  loginMessage.className = "message success";
 }
 
+document.getElementById("logoutButton")
+.addEventListener("click", logout);
+
+document.getElementById("refreshButton")
+.addEventListener("click", loadDrivers);
+
+// =================================
 // INITIALIZE PAGE
+// =================================
+
 async function initializePage() {
 
-  if (recoveryRequested) {
+  if (pageInitialized) return;
+  pageInitialized = true;
+
+  if (isRecoveryUrl()) {
 
     showReset();
-
     resetButton.disabled = true;
 
     resetMessage.textContent =
-      "Verifying your password reset link...";
+      "Verifying password reset link...";
 
     const {data, error} =
       await supabaseClient.auth.getSession();
 
-    if (data.session) {
+    if (data.session && !error) {
+
       recoveryReady = true;
       resetButton.disabled = false;
 
       resetMessage.textContent =
         "Enter your new password.";
 
-      resetMessage.className = "message success";
+      resetMessage.className =
+        "message success";
 
     } else {
+
       resetMessage.textContent =
-        "Reset link is invalid or expired. Please request a new password reset email.";
+        "Reset link is invalid or expired. Request a new reset email.";
+
     }
 
-  } else {
-    await checkAdmin();
+    return;
   }
+
+  await checkAdmin();
 }
 
 initializePage();
 
 </script>
-
 </body>
 </html>
