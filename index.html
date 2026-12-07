@@ -431,7 +431,24 @@ document.getElementById("loginForm")
   loginMessage.textContent = "";
 
   const {data, error} = await supabaseClient.auth
-    .signInWithPassword({email, password});
+  .signInWithPassword({
+    email: email,
+    password: password
+  });
+
+if (error) {
+  loginMessage.textContent = error.message;
+  return;
+}
+
+if (!data.session) {
+  loginMessage.textContent =
+    "Login succeeded but session was not created.";
+  return;
+}
+
+loginMessage.textContent = "";
+await checkAdmin();
 
   button.disabled = false;
   button.textContent = "Login";
