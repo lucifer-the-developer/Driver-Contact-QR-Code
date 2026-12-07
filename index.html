@@ -9,6 +9,32 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+  
+.driver-animation {
+  position: fixed;
+  right: 2%;
+  bottom: 3%;
+  width: min(30vw, 360px);
+  height: auto;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.95;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+}
+
+@media(max-width:600px) {
+  .driver-animation {
+    width: 145px;
+    right: 0;
+    bottom: 0;
+    opacity: 0.35;
+  }
+}
+
 :root {
   --bg:#071426;
   --card:#10243d;
@@ -104,6 +130,11 @@ button:hover {opacity:.9}
 </head>
 
 <body>
+  
+<img src="driver-animation.gif"
+     class="driver-animation"
+     alt="Animated Driver">
+
 <div class="container">
 
 <div class="logo">Driver<span>Contact</span></div>
