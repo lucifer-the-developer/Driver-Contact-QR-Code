@@ -308,38 +308,32 @@ label {
       <div class="reason-list">
 
         <label class="reason-option">
-          <input type="checkbox" name="reason"
-                 value="Traffic">
+          <input type="checkbox" name="reason" value="Traffic">
           Traffic
         </label>
 
         <label class="reason-option">
-          <input type="checkbox" name="reason"
-                 value="Accident">
+          <input type="checkbox" name="reason" value="Accident">
           Accident
         </label>
 
         <label class="reason-option">
-          <input type="checkbox" name="reason"
-                 value="Parking">
+          <input type="checkbox" name="reason" value="Parking">
           Parking
         </label>
 
         <label class="reason-option">
-          <input type="checkbox" name="reason"
-                 value="Vehicle Blocking">
+          <input type="checkbox" name="reason" value="Vehicle Blocking">
           Vehicle Blocking
         </label>
 
         <label class="reason-option">
-          <input type="checkbox" name="reason"
-                 value="Lights On">
+          <input type="checkbox" name="reason" value="Lights On">
           Lights On
         </label>
 
         <label class="reason-option">
-          <input type="checkbox" name="reason"
-                 value="Other">
+          <input type="checkbox" name="reason" value="Other">
           Other
         </label>
 
@@ -531,6 +525,7 @@ document.getElementById("driverForm")
     document.getElementById("createDriverButton");
 
   createMessage.textContent = "";
+  createMessage.className = "message";
 
   const fullName =
     document.getElementById("driverName").value.trim();
@@ -570,6 +565,19 @@ document.getElementById("driverForm")
 
   try {
 
+    // GET CURRENT ADMIN SESSION
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session) {
+      throw new Error(
+        "Admin login session not found. Please login again."
+      );
+    }
+
+    // CREATE DRIVER WITH AUTHORIZATION HEADER
     const {data,error} =
       await supabaseClient.functions.invoke(
         "create-driver",
@@ -581,6 +589,9 @@ document.getElementById("driverForm")
             whatsapp_number:whatsapp || phone,
             password:password,
             contact_reasons:reasons
+          },
+          headers: {
+            Authorization: `Bearer ${session.access_token}`
           }
         }
       );
@@ -591,7 +602,11 @@ document.getElementById("driverForm")
       if (error.context) {
         try {
           const response = await error.context.json();
-          if (response.error) details = response.error;
+          if (response.error) {
+            details = response.details
+              ? response.error + ": " + response.details
+              : response.error;
+          }
         } catch (_) {}
       }
 
