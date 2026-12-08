@@ -35,37 +35,64 @@ isolation:isolate;
 overflow-x:hidden;
 }
 
-/* DARK COLOUR CHANGING BACKGROUND */
+/* PREMIUM MULTI-COLOUR ANIMATED BACKGROUND */
 
-body::before{
+body::before,
+body::after{
 content:"";
 position:fixed;
 inset:-50%;
 z-index:-1;
 pointer-events:none;
+border-radius:50%;
+filter:blur(70px);
+will-change:transform;
+}
 
+body::before{
 background:
-radial-gradient(circle at 20% 30%,#142e68 0%,transparent 35%),
-radial-gradient(circle at 80% 25%,#42145f 0%,transparent 35%),
-radial-gradient(circle at 50% 80%,#063d54 0%,transparent 40%),
-linear-gradient(135deg,#020617,#0b1028,#10102c);
-
-background-size:200% 200%;
-animation:darkFlow 18s ease-in-out infinite alternate;
+radial-gradient(ellipse at 20% 25%,rgba(36,77,204,.65),transparent 38%),
+radial-gradient(ellipse at 75% 20%,rgba(113,54,184,.65),transparent 38%),
+radial-gradient(ellipse at 50% 75%,rgba(8,127,134,.55),transparent 40%),
+radial-gradient(ellipse at 85% 80%,rgba(192,68,145,.35),transparent 35%);
+animation:colourFlow 28s ease-in-out infinite alternate;
 }
 
-@keyframes darkFlow{
+body::after{
+background:
+radial-gradient(ellipse at 15% 80%,rgba(19,75,150,.45),transparent 38%),
+radial-gradient(ellipse at 80% 50%,rgba(75,35,150,.4),transparent 40%),
+radial-gradient(ellipse at 45% 20%,rgba(0,160,170,.3),transparent 38%);
+animation:colourFlowReverse 35s ease-in-out infinite alternate;
+}
+
+@keyframes colourFlow{
 0%{
-background-position:0% 50%;
-transform:rotate(0deg) scale(1);
+transform:translate(-5%,-3%) rotate(0deg) scale(1);
 }
-50%{
-background-position:100% 50%;
-transform:rotate(5deg) scale(1.05);
+35%{
+transform:translate(5%,4%) rotate(8deg) scale(1.08);
+}
+70%{
+transform:translate(-2%,7%) rotate(-5deg) scale(1.12);
 }
 100%{
-background-position:50% 100%;
-transform:rotate(-5deg) scale(1.1);
+transform:translate(6%,-4%) rotate(10deg) scale(1.05);
+}
+}
+
+@keyframes colourFlowReverse{
+0%{
+transform:translate(5%,4%) rotate(0deg) scale(1.08);
+}
+40%{
+transform:translate(-6%,-3%) rotate(-10deg) scale(1);
+}
+75%{
+transform:translate(3%,-6%) rotate(7deg) scale(1.12);
+}
+100%{
+transform:translate(-4%,5%) rotate(-5deg) scale(1.04);
 }
 }
 
@@ -284,7 +311,8 @@ margin:15px auto;
 /* REDUCED MOTION */
 
 @media(prefers-reduced-motion:reduce){
-body::before{
+body::before,
+body::after{
 animation:none;
 }
 }
@@ -334,7 +362,6 @@ Login
 
 </div>
 
-
 <!-- DRIVER DASHBOARD -->
 
 <div class="card hidden" id="dashboardCard">
@@ -356,7 +383,6 @@ Logout
 </button>
 
 </div>
-
 
 <!-- PERSONAL DETAILS -->
 
@@ -390,7 +416,6 @@ These details will be used by passengers who scan your QR Code.
 </p>
 
 </div>
-
 
 <!-- CONTACT REASONS -->
 
@@ -447,7 +472,6 @@ Save Changes
 </div>
 </div>
 
-
 <script>
 
 const SUPABASE_URL="https://yzkkpqaaimwuekblkacl.supabase.co";
@@ -473,7 +497,6 @@ const loginCard=document.getElementById("loginCard");
 
 const dashboardCard=document.getElementById("dashboardCard");
 
-
 function showStatus(message,success=false){
 
 const el=document.getElementById("status");
@@ -483,7 +506,6 @@ el.style.color=success?"#69e6a0":"#ff9a9a";
 el.textContent=message;
 
 }
-
 
 // LOAD DRIVER DASHBOARD
 
@@ -513,7 +535,6 @@ throw new Error("Driver account required.");
 
 }
 
-
 const {data,error}=await supabaseClient
 .from("driver_details")
 .select("full_name,phone,whatsapp_number,contact_reasons")
@@ -534,7 +555,6 @@ throw new Error("Driver details not found.");
 
 }
 
-
 // PERSONAL DETAILS
 
 document.getElementById("fullName").value=
@@ -546,9 +566,7 @@ data.phone||"";
 document.getElementById("whatsapp").value=
 data.whatsapp_number||"";
 
-
 let selected=[];
-
 
 // SUPPORT OLD ARRAY AND JSON OBJECT FORMAT
 
@@ -571,7 +589,6 @@ x=>FIXED_REASONS.includes(x)
 
 }
 
-
 document.querySelectorAll(
 "#fixedReasons input"
 ).forEach(box=>{
@@ -580,13 +597,11 @@ box.checked=selected.includes(box.value);
 
 });
 
-
 loginCard.classList.add("hidden");
 
 dashboardCard.classList.remove("hidden");
 
 }
-
 
 // LOGIN
 
@@ -641,7 +656,6 @@ button.textContent="Login";
 
 });
 
-
 // SAVE CHANGES
 
 document.getElementById("saveButton").addEventListener(
@@ -678,13 +692,11 @@ throw new Error(
 
 }
 
-
 const selected=Array.from(
 document.querySelectorAll(
 "#fixedReasons input:checked"
 )
 ).map(box=>box.value);
-
 
 // SAVE ONLY FIXED REASONS
 
@@ -726,7 +738,6 @@ button.textContent="Save Changes";
 
 });
 
-
 // LOGOUT
 
 document.getElementById("logoutButton").addEventListener(
@@ -746,7 +757,6 @@ document.getElementById("loginPassword").value="";
 document.getElementById("loginStatus").textContent="";
 
 });
-
 
 // RESTORE SESSION
 
