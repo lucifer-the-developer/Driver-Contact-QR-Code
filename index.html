@@ -12,7 +12,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Oswald:wght@500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
 :root {
@@ -742,6 +742,11 @@ async function generateDriverSticker(
     );
   }
 
+  // Load sticker fonts
+  await document.fonts.load('600 64px "Montserrat"');
+  await document.fonts.load('700 64px "Montserrat"');
+  await document.fonts.load('600 40px "Oswald"');
+  await document.fonts.load('700 40px "Oswald"');
   await document.fonts.load('500 76px "Cormorant Garamond"');
   await document.fonts.load('600 100px "Cormorant Garamond"');
 
@@ -922,15 +927,18 @@ async function generateDriverSticker(
     630,630
   );
 
-  // Driver name
+  // =================================
+  // DRIVER NAME - PREMIUM MONTSERRAT
+  // =================================
+
   const safeName = driverName || "Vehicle Driver";
 
   let displayName = safeName;
 
-  ctx.font = '600 70px "Cormorant Garamond"';
+  ctx.font = '600 64px "Montserrat"';
 
   while (
-    ctx.measureText(displayName).width > 950 &&
+    ctx.measureText(displayName).width > 980 &&
     displayName.length > 5
   ) {
     displayName = displayName.slice(0,-1);
@@ -948,24 +956,33 @@ async function generateDriverSticker(
   nameGradient.addColorStop(.5,"#f0f5fc");
   nameGradient.addColorStop(1,"#9ebbd9");
 
-  ctx.font = '600 70px "Cormorant Garamond"';
+  ctx.font = '600 64px "Montserrat"';
   ctx.fillStyle = nameGradient;
 
+  // Name position
   ctx.fillText(displayName,600,1440);
 
-  // Vehicle number
+  // =================================
+  // VEHICLE NUMBER - OSWALD BOLD
+  // =================================
+
   const safeVehicleNumber =
     (vehicleNumber || "").trim();
 
   if (safeVehicleNumber) {
 
-    ctx.font = '500 42px "Cormorant Garamond"';
+    const vehicleText =
+      "VEHICLE NO. " + safeVehicleNumber;
+
+    ctx.font = '600 40px "Oswald"';
+
     ctx.fillStyle = "#b9d7f5";
 
+    // Separate baseline to prevent overlap
     ctx.fillText(
-      "VEHICLE NO. " + safeVehicleNumber,
+      vehicleText,
       600,
-      1495
+      1505
     );
 
   }
@@ -981,7 +998,7 @@ async function generateDriverSticker(
 
   ctx.fillStyle = bottomAccent;
 
-  roundedRect(ctx,390,1520,420,5,3);
+  roundedRect(ctx,390,1535,420,5,3);
   ctx.fill();
 
   return canvas.toDataURL("image/png");
