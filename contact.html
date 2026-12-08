@@ -18,7 +18,9 @@
 --muted:#a9b8ca;
 }
 
-*{box-sizing:border-box}
+*{
+box-sizing:border-box;
+}
 
 body{
 margin:0;
@@ -32,37 +34,64 @@ isolation:isolate;
 overflow-x:hidden;
 }
 
-/* DARK COLOUR CHANGING ANIMATED BACKGROUND */
+/* PREMIUM MULTI-COLOUR ANIMATED BACKGROUND */
 
-body::before{
+body::before,
+body::after{
 content:"";
 position:fixed;
 inset:-50%;
 z-index:-1;
 pointer-events:none;
+border-radius:50%;
+filter:blur(70px);
+will-change:transform;
+}
 
+body::before{
 background:
-radial-gradient(circle at 20% 30%,#142e68 0%,transparent 35%),
-radial-gradient(circle at 80% 25%,#42145f 0%,transparent 35%),
-radial-gradient(circle at 50% 80%,#063d54 0%,transparent 40%),
-linear-gradient(135deg,#020617,#0b1028,#10102c);
-
-background-size:200% 200%;
-animation:darkFlow 18s ease-in-out infinite alternate;
+radial-gradient(ellipse at 20% 25%,rgba(36,77,204,.65),transparent 38%),
+radial-gradient(ellipse at 75% 20%,rgba(113,54,184,.65),transparent 38%),
+radial-gradient(ellipse at 50% 75%,rgba(8,127,134,.55),transparent 40%),
+radial-gradient(ellipse at 85% 80%,rgba(192,68,145,.35),transparent 35%);
+animation:colourFlow 28s ease-in-out infinite alternate;
 }
 
-@keyframes darkFlow{
+body::after{
+background:
+radial-gradient(ellipse at 15% 80%,rgba(19,75,150,.45),transparent 38%),
+radial-gradient(ellipse at 80% 50%,rgba(75,35,150,.4),transparent 40%),
+radial-gradient(ellipse at 45% 20%,rgba(0,160,170,.3),transparent 38%);
+animation:colourFlowReverse 35s ease-in-out infinite alternate;
+}
+
+@keyframes colourFlow{
 0%{
-background-position:0% 50%;
-transform:rotate(0deg) scale(1);
+transform:translate(-5%,-3%) rotate(0deg) scale(1);
 }
-50%{
-background-position:100% 50%;
-transform:rotate(5deg) scale(1.05);
+35%{
+transform:translate(5%,4%) rotate(8deg) scale(1.08);
+}
+70%{
+transform:translate(-2%,7%) rotate(-5deg) scale(1.12);
 }
 100%{
-background-position:50% 100%;
-transform:rotate(-5deg) scale(1.1);
+transform:translate(6%,-4%) rotate(10deg) scale(1.05);
+}
+}
+
+@keyframes colourFlowReverse{
+0%{
+transform:translate(5%,4%) rotate(0deg) scale(1.08);
+}
+40%{
+transform:translate(-6%,-3%) rotate(-10deg) scale(1);
+}
+75%{
+transform:translate(3%,-6%) rotate(7deg) scale(1.12);
+}
+100%{
+transform:translate(-4%,5%) rotate(-5deg) scale(1.04);
 }
 }
 
@@ -76,9 +105,11 @@ background:rgba(16,36,61,.88);
 border:1px solid rgba(255,255,255,.12);
 border-radius:22px;
 padding:28px;
-box-shadow:0 15px 45px rgba(0,0,0,.3);
-backdrop-filter:blur(15px);
--webkit-backdrop-filter:blur(15px);
+box-shadow:
+0 15px 45px rgba(0,0,0,.3),
+0 0 30px rgba(47,128,237,.08);
+backdrop-filter:blur(18px);
+-webkit-backdrop-filter:blur(18px);
 }
 
 .header{
@@ -214,6 +245,7 @@ border:1px solid rgba(255,255,255,.12);
 border-radius:11px;
 font-size:15px;
 cursor:pointer;
+transition:.2s ease;
 }
 
 .reason-button:hover{
@@ -319,8 +351,11 @@ cursor:pointer;
 50%{transform:scale(1.5);opacity:.5}
 }
 
+/* REDUCED MOTION */
+
 @media(prefers-reduced-motion:reduce){
 body::before,
+body::after,
 .phone-animation,
 .message-animation,
 .whatsapp-animation,
@@ -329,11 +364,25 @@ animation:none;
 }
 }
 
+/* MOBILE RESPONSIVE */
+
 @media(max-width:480px){
-.card{padding:23px}
-.container{margin:15px auto}
-.communication-animation{gap:20px}
-.animation-item{width:72px;height:72px}
+.card{
+padding:23px;
+}
+
+.container{
+margin:15px auto;
+}
+
+.communication-animation{
+gap:20px;
+}
+
+.animation-item{
+width:72px;
+height:72px;
+}
 }
 </style>
 </head>
@@ -496,7 +545,6 @@ const customBox=document.getElementById("customMessageBox");
 
 const customInput=document.getElementById("customMessage");
 
-
 function normalizeWhatsApp(number){
 
 let value=String(number||"").replace(/\D/g,"");
@@ -509,13 +557,11 @@ return value;
 
 }
 
-
 function showError(message){
 
 statusBox.textContent=message;
 
 }
-
 
 // LOAD DRIVER DETAILS
 
@@ -568,7 +614,6 @@ showError("Unable to load driver details. Please try again.");
 
 }
 
-
 // GET AVAILABLE REASONS
 
 function getAvailableReasons(){
@@ -616,7 +661,6 @@ message:null
 return reasons;
 
 }
-
 
 // SHOW REASONS
 
@@ -670,7 +714,6 @@ list.appendChild(button);
 
 }
 
-
 // SEND MESSAGE
 
 function sendMessage(message){
@@ -721,7 +764,6 @@ window.location.href=
 
 }
 
-
 // CALL ICON
 
 document.getElementById("callButton").addEventListener("click",function(event){
@@ -736,7 +778,6 @@ showError("Phone number is unavailable.");
 
 });
 
-
 // MESSAGE ICON
 
 document.getElementById("messageButton").addEventListener("click",()=>{
@@ -747,7 +788,6 @@ showReasons("message");
 
 });
 
-
 // WHATSAPP ICON
 
 document.getElementById("whatsappButton").addEventListener("click",()=>{
@@ -757,7 +797,6 @@ if(!driver)return;
 showReasons("whatsapp");
 
 });
-
 
 // CUSTOM MESSAGE CONTINUE
 
@@ -779,7 +818,6 @@ sendMessage(message);
 
 });
 
-
 // BACK BUTTON
 
 document.getElementById("backButton").addEventListener("click",()=>{
@@ -795,7 +833,6 @@ selectedMethod=null;
 statusBox.textContent="";
 
 });
-
 
 loadDriver();
 
