@@ -10,7 +10,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-<!-- Premium Sticker Font -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -247,9 +246,7 @@ label {
 
   .qr-area {padding:12px}
 
-  .qr-preview {
-    max-width:100%;
-  }
+  .qr-preview {max-width:100%}
 }
 
 @media(prefers-reduced-motion:reduce) {
@@ -329,6 +326,12 @@ label {
           <label>Full Name *</label>
           <input type="text" id="driverName"
                  placeholder="Driver full name" required>
+        </div>
+
+        <div>
+          <label>Vehicle Number</label>
+          <input type="text" id="driverVehicle"
+                 placeholder="Example: CAB-1234">
         </div>
 
         <div>
@@ -574,6 +577,9 @@ document.getElementById("driverForm")
   const fullName =
     document.getElementById("driverName").value.trim();
 
+  const vehicleNumber =
+    document.getElementById("driverVehicle").value.trim();
+
   const email =
     document.getElementById("driverEmail").value.trim();
 
@@ -620,6 +626,7 @@ document.getElementById("driverForm")
         {
           body: {
             full_name:fullName,
+            vehicle_number:vehicleNumber,
             email:email,
             phone:phone,
             whatsapp_number:whatsapp || phone,
@@ -723,7 +730,11 @@ function roundedRect(ctx,x,y,w,h,r) {
 // CREATE PREMIUM QR STICKER
 // =================================
 
-async function generateDriverSticker(driverId,driverName) {
+async function generateDriverSticker(
+  driverId,
+  driverName,
+  vehicleNumber
+) {
 
   if (typeof QRCode === "undefined") {
     throw new Error(
@@ -731,13 +742,11 @@ async function generateDriverSticker(driverId,driverName) {
     );
   }
 
-  // Load premium font before drawing
   await document.fonts.load('500 76px "Cormorant Garamond"');
   await document.fonts.load('600 100px "Cormorant Garamond"');
 
   const url = getDriverContactURL(driverId);
 
-  // Generate QR
   const qrContainer = document.createElement("div");
 
   new QRCode(qrContainer, {
@@ -780,7 +789,6 @@ async function generateDriverSticker(driverId,driverName) {
 
   }
 
-  // Sticker canvas
   const canvas = document.createElement("canvas");
 
   canvas.width = 1200;
@@ -885,7 +893,7 @@ async function generateDriverSticker(driverId,driverName) {
 
   ctx.fillText("YOUR DRIVER",600,450);
 
-  // Elegant subtitle
+  // Subtitle
   ctx.font = '400 30px "Cormorant Garamond"';
   ctx.fillStyle = "rgba(190,210,232,.72)";
 
@@ -907,7 +915,7 @@ async function generateDriverSticker(driverId,driverName) {
 
   ctx.restore();
 
-  // QR code - high contrast
+  // QR code
   ctx.drawImage(
     qrCanvas,
     285,665,
@@ -943,7 +951,24 @@ async function generateDriverSticker(driverId,driverName) {
   ctx.font = '600 70px "Cormorant Garamond"';
   ctx.fillStyle = nameGradient;
 
-  ctx.fillText(displayName,600,1480);
+  ctx.fillText(displayName,600,1440);
+
+  // Vehicle number
+  const safeVehicleNumber =
+    (vehicleNumber || "").trim();
+
+  if (safeVehicleNumber) {
+
+    ctx.font = '500 42px "Cormorant Garamond"';
+    ctx.fillStyle = "#b9d7f5";
+
+    ctx.fillText(
+      "VEHICLE NO. " + safeVehicleNumber,
+      600,
+      1495
+    );
+
+  }
 
   // Bottom accent
   const bottomAccent = ctx.createLinearGradient(
@@ -956,7 +981,7 @@ async function generateDriverSticker(driverId,driverName) {
 
   ctx.fillStyle = bottomAccent;
 
-  roundedRect(ctx,390,1505,420,5,3);
+  roundedRect(ctx,390,1520,420,5,3);
   ctx.fill();
 
   return canvas.toDataURL("image/png");
@@ -967,14 +992,20 @@ async function generateDriverSticker(driverId,driverName) {
 // SHOW QR STICKER
 // =================================
 
-async function showDriverSticker(preview,driverId,driverName) {
+async function showDriverSticker(
+  preview,
+  driverId,
+  driverName,
+  vehicleNumber
+) {
 
   preview.removeAttribute("src");
   preview.alt = "Generating QR Sticker...";
 
   const stickerURL = await generateDriverSticker(
     driverId,
-    driverName
+    driverName,
+    vehicleNumber
   );
 
   preview.src = stickerURL;
@@ -988,7 +1019,12 @@ async function showDriverSticker(preview,driverId,driverName) {
 // DOWNLOAD PREMIUM STICKER
 // =================================
 
-async function downloadDriverQR(preview,driverId,driverName) {
+async function downloadDriverQR(
+  preview,
+  driverId,
+  driverName,
+  vehicleNumber
+) {
 
   let imageURL = preview.dataset.stickerUrl;
 
@@ -997,7 +1033,8 @@ async function downloadDriverQR(preview,driverId,driverName) {
     imageURL = await showDriverSticker(
       preview,
       driverId,
-      driverName
+      driverName,
+      vehicleNumber
     );
 
     preview.dataset.stickerUrl = imageURL;
@@ -1043,7 +1080,7 @@ async function loadDrivers() {
 
   const {data,error} = await supabaseClient
     .from("driver_details")
-    .select("user_id,full_name,phone,whatsapp_number,contact_reasons")
+    .select("user_id,full_name,vehicle_number,phone,whatsapp_number,contact_reasons")
     .order("created_at",{ascending:false});
 
   if (error) {
@@ -1080,6 +1117,14 @@ async function loadDrivers() {
 
     email.textContent =
       "Driver ID: " + driver.user_id;
+
+    const vehicle = document.createElement("p");
+
+    vehicle.className = "muted";
+
+    vehicle.textContent =
+      "Vehicle Number: " +
+      (driver.vehicle_number || "Not added");
 
     const phone = document.createElement("p");
 
@@ -1174,7 +1219,8 @@ async function loadDrivers() {
           const stickerURL = await showDriverSticker(
             qrPreview,
             driver.user_id,
-            driver.full_name
+            driver.full_name,
+            driver.vehicle_number
           );
 
           qrPreview.dataset.stickerUrl = stickerURL;
@@ -1218,7 +1264,8 @@ async function loadDrivers() {
         await downloadDriverQR(
           qrPreview,
           driver.user_id,
-          driver.full_name
+          driver.full_name,
+          driver.vehicle_number
         );
 
       } catch(error) {
@@ -1242,6 +1289,7 @@ async function loadDrivers() {
     item.append(
       name,
       email,
+      vehicle,
       phone,
       whatsapp,
       reasons,
