@@ -772,7 +772,7 @@ async function generateDriverSticker(driverId,driverName) {
 
   const ctx = canvas.getContext("2d");
 
-  // Background gradient
+  // Premium navy background
   const bg = ctx.createLinearGradient(0,0,1200,1600);
 
   bg.addColorStop(0,"#071426");
@@ -782,7 +782,19 @@ async function generateDriverSticker(driverId,driverName) {
   ctx.fillStyle = bg;
   ctx.fillRect(0,0,1200,1600);
 
-  // Outer shadow and frame
+  // Soft blue glow
+  const glow = ctx.createRadialGradient(
+    600,750,100,
+    600,750,850
+  );
+
+  glow.addColorStop(0,"rgba(47,128,237,.18)");
+  glow.addColorStop(1,"rgba(3,9,20,0)");
+
+  ctx.fillStyle = glow;
+  ctx.fillRect(0,0,1200,1600);
+
+  // Outer frame shadow
   ctx.save();
 
   ctx.shadowColor = "rgba(47,128,237,.45)";
@@ -795,137 +807,123 @@ async function generateDriverSticker(driverId,driverName) {
 
   ctx.restore();
 
-  // Metallic outer border
-  const silver = ctx.createLinearGradient(50,50,1150,1500);
+  // Metallic silver frame
+  const silver = ctx.createLinearGradient(
+    50,50,1150,1500
+  );
 
-  silver.addColorStop(0,"#d8e7f7");
-  silver.addColorStop(.35,"#42688e");
-  silver.addColorStop(.65,"#a9c8e8");
-  silver.addColorStop(1,"#315579");
+  silver.addColorStop(0,"#e7f1fc");
+  silver.addColorStop(.25,"#7897b8");
+  silver.addColorStop(.5,"#dce9f6");
+  silver.addColorStop(.75,"#587a9e");
+  silver.addColorStop(1,"#d4e3f2");
 
-  ctx.lineWidth = 7;
+  ctx.lineWidth = 8;
   ctx.strokeStyle = silver;
 
   roundedRect(ctx,45,45,1110,1510,48);
   ctx.stroke();
 
-  // Inner blue border
+  // Inner blue frame
   ctx.lineWidth = 3;
-  ctx.strokeStyle = "rgba(47,128,237,.65)";
+  ctx.strokeStyle = "rgba(47,128,237,.8)";
 
-  roundedRect(ctx,68,68,1064,1504,36);
+  roundedRect(ctx,68,68,1064,1464,36);
   ctx.stroke();
 
-  // Decorative top line
-  const accent = ctx.createLinearGradient(250,0,950,0);
+  // Top decorative accent
+  const accent = ctx.createLinearGradient(
+    250,0,950,0
+  );
 
   accent.addColorStop(0,"#2f80ed");
-  accent.addColorStop(.5,"#d9edff");
+  accent.addColorStop(.5,"#e8f4ff");
   accent.addColorStop(1,"#2f80ed");
 
   ctx.fillStyle = accent;
-  roundedRect(ctx,300,135,600,7,4);
+
+  roundedRect(ctx,300,145,600,7,4);
   ctx.fill();
 
-  // Brand
+  // Main heading
   ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
 
-  ctx.font = "bold 86px Arial";
-  ctx.fillStyle = "#f5f9ff";
-
-  ctx.fillText("Driver",600,265);
-
-  const brandWidth =
-    ctx.measureText("Driver").width;
-
-  ctx.font = "bold 86px Arial";
-  ctx.fillStyle = "#4d9aff";
-
-  ctx.fillText("Contact",600+brandWidth/2,265);
-
-  // Small brand line
-  ctx.font = "26px Arial";
-  ctx.fillStyle = "#a9c4e2";
-
-  ctx.fillText("SMART VEHICLE CONTACT SYSTEM",600,325);
-
-  // Scan heading
-  ctx.font = "bold 56px Arial";
+  ctx.font = "bold 66px Arial";
   ctx.fillStyle = "#ffffff";
 
-  ctx.fillText("SCAN TO CONTACT",600,435);
+  ctx.fillText("SCAN TO CONTACT",600,330);
 
-  ctx.font = "bold 64px Arial";
+  // YOUR DRIVER
+  ctx.font = "bold 78px Arial";
+
   ctx.fillStyle = "#55a4ff";
 
-  ctx.fillText("YOUR DRIVER",600,510);
+  ctx.fillText("YOUR DRIVER",600,425);
 
-  // QR white panel
+  // Small subtitle
+  ctx.font = "27px Arial";
+  ctx.fillStyle = "#a9c4e2";
+
+  ctx.fillText(
+    "Scan this QR code to contact the vehicle driver",
+    600,495
+  );
+
+  // QR white panel shadow
   ctx.save();
 
-  ctx.shadowColor = "rgba(0,0,0,.45)";
-  ctx.shadowBlur = 30;
+  ctx.shadowColor = "rgba(0,0,0,.5)";
+  ctx.shadowBlur = 35;
 
-  roundedRect(ctx,235,575,730,730,30);
+  roundedRect(ctx,185,565,830,830,35);
 
   ctx.fillStyle = "#ffffff";
   ctx.fill();
 
   ctx.restore();
 
-  // QR code with quiet white margin
-  ctx.drawImage(qrCanvas,335,675,530,530);
+  // QR code with clear white quiet zone
+  ctx.drawImage(
+    qrCanvas,
+    285,665,
+    630,630
+  );
 
   // Driver name
-  ctx.font = "bold 46px Arial";
-  ctx.fillStyle = "#ffffff";
-
   const safeName = driverName || "Vehicle Driver";
 
   let displayName = safeName;
 
-  if (ctx.measureText(displayName).width > 950) {
-    displayName = displayName.substring(0,28) + "...";
+  ctx.font = "bold 54px Arial";
+
+  while (
+    ctx.measureText(displayName).width > 950 &&
+    displayName.length > 5
+  ) {
+    displayName = displayName.slice(0,-1);
   }
 
-  ctx.fillText(displayName,600,1380);
+  if (displayName !== safeName) {
+    displayName = displayName.trim() + "...";
+  }
 
-  // Driver label
-  ctx.font = "25px Arial";
-  ctx.fillStyle = "#9fb9d8";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(displayName,600,1480);
 
-  ctx.fillText("VEHICLE DRIVER",600,1425);
+  // Bottom accent
+  const bottomAccent = ctx.createLinearGradient(
+    300,0,900,0
+  );
 
-  // Footer separator
-  ctx.fillStyle = "rgba(100,160,220,.5)";
-  roundedRect(ctx,210,1460,780,3,2);
+  bottomAccent.addColorStop(0,"#2f80ed");
+  bottomAccent.addColorStop(.5,"#dcecff");
+  bottomAccent.addColorStop(1,"#2f80ed");
+
+  ctx.fillStyle = bottomAccent;
+
+  roundedRect(ctx,390,1505,420,5,3);
   ctx.fill();
-
-  // Contact methods
-  const methods = [
-    {label:"CALL",x:300},
-    {label:"MESSAGE",x:600},
-    {label:"WHATSAPP",x:900}
-  ];
-
-  methods.forEach(method => {
-
-    ctx.beginPath();
-    ctx.arc(method.x,1505,25,0,Math.PI*2);
-
-    ctx.fillStyle = "#173d69";
-    ctx.fill();
-
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "#55a4ff";
-    ctx.stroke();
-
-    ctx.font = "bold 18px Arial";
-    ctx.fillStyle = "#dcecff";
-
-    ctx.fillText(method.label,method.x,1545);
-
-  });
 
   return canvas.toDataURL("image/png");
 
