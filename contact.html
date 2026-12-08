@@ -21,9 +21,6 @@ h1{font-size:27px;margin:0 0 10px}
 .driver-name{font-size:21px;font-weight:bold;margin-top:12px;color:#7eb8ff}
 
 .contact-button{width:100%;display:flex;align-items:center;justify-content:center;gap:13px;padding:17px;margin-top:13px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:#102b49;color:white;font-size:16px;font-weight:bold;cursor:pointer;text-decoration:none}
-.contact-button:hover{background:#183c63}
-.contact-button .symbol{font-size:23px}
-.call{background:linear-gradient(135deg,#1769c7,#2f80ed)}
 .whatsapp{background:linear-gradient(135deg,#087d48,#16a765)}
 
 .section-title{margin:25px 0 8px;font-size:18px}
@@ -41,7 +38,7 @@ textarea{width:100%;min-height:120px;resize:vertical;padding:14px;border-radius:
 textarea:focus{border-color:var(--blue)}
 .send-button{width:100%;margin-top:13px;padding:15px;border:0;border-radius:10px;background:linear-gradient(135deg,#2f80ed,#1760c5);color:white;font-size:15px;font-weight:bold;cursor:pointer}
 
-/* Calling & Messaging Animation */
+/* Touch-enabled Calling & Messaging Animation */
 
 .communication-animation{
 display:flex;
@@ -53,14 +50,18 @@ margin:24px auto 28px;
 
 .animation-item{
 position:relative;
-width:65px;
-height:65px;
+width:78px;
+height:78px;
 display:flex;
 justify-content:center;
 align-items:center;
 border-radius:50%;
 background:#102b49;
-border:1px solid rgba(255,255,255,.12);
+border:1px solid rgba(255,255,255,.15);
+cursor:pointer;
+text-decoration:none;
+-webkit-tap-highlight-color:transparent;
+transition:transform .25s ease,box-shadow .25s ease;
 }
 
 .animation-item.calling{
@@ -71,20 +72,36 @@ box-shadow:0 0 22px rgba(47,128,237,.35);
 box-shadow:0 0 22px rgba(22,167,101,.3);
 }
 
+.animation-item:hover{
+transform:scale(1.12);
+}
+
+.animation-item:active{
+transform:scale(.92);
+}
+
+.animation-item.calling:hover{
+box-shadow:0 0 30px rgba(47,128,237,.75);
+}
+
+.animation-item.messaging:hover{
+box-shadow:0 0 30px rgba(22,167,101,.7);
+}
+
 .phone-animation{
-font-size:30px;
+font-size:35px;
 animation:phoneRing 1.5s infinite ease-in-out;
 }
 
 .message-animation{
-font-size:29px;
+font-size:34px;
 animation:messageFloat 2s infinite ease-in-out;
 }
 
 .message-dot{
 position:absolute;
-width:9px;
-height:9px;
+width:10px;
+height:10px;
 border-radius:50%;
 background:#16a765;
 top:5px;
@@ -100,6 +117,19 @@ margin-top:-15px;
 margin-bottom:25px;
 letter-spacing:.5px;
 }
+
+.animation-labels{
+display:flex;
+justify-content:center;
+gap:65px;
+margin-top:-16px;
+margin-bottom:25px;
+font-size:13px;
+font-weight:bold;
+}
+
+.call-label{color:#7eb8ff}
+.message-label{color:#64d99b}
 
 @keyframes phoneRing{
 0%,100%{transform:rotate(0)}
@@ -141,40 +171,31 @@ animation:none;
 <div class="subtitle">Contact the vehicle driver</div>
 <div class="driver-name" id="driverName">Loading...</div>
 
-<!-- Calling & Messaging Animation -->
+<!-- Touch Calling & Messaging -->
 <div class="communication-animation">
 
-<div class="animation-item calling">
+<a class="animation-item calling" id="callAnimation" href="#">
 <span class="phone-animation">📞</span>
-</div>
+</a>
 
-<div class="animation-item messaging">
+<button class="animation-item messaging" id="messageAnimation" type="button" aria-label="Send Message">
 <span class="message-animation">💬</span>
 <span class="message-dot"></span>
-</div>
+</button>
 
 </div>
 
-<div class="animation-caption">
-Easy Calling • Quick Messaging
+<div class="animation-labels">
+<span class="call-label">Call</span>
+<span class="message-label">Message</span>
 </div>
 
 </div>
 
 <div id="contactMethods" class="hidden">
-
-<a class="contact-button call" id="callButton">
-<span class="symbol">📞</span>Call Driver
-</a>
-
-<button class="contact-button" id="messageButton">
-<span class="symbol">💬</span>Message
-</button>
-
 <button class="contact-button whatsapp" id="whatsappButton">
 <span class="symbol">🟢</span>WhatsApp
 </button>
-
 </div>
 
 <div id="reasonSection" class="hidden">
@@ -252,7 +273,16 @@ if(!data||data.length===0)throw new Error("Driver details could not be found.");
 driver=data[0];
 
 document.getElementById("driverName").textContent=driver.full_name||"Driver";
-document.getElementById("callButton").href="tel:"+driver.phone;
+
+const callAnimation=document.getElementById("callAnimation");
+if(driver.phone){
+callAnimation.href="tel:"+driver.phone;
+}else{
+callAnimation.addEventListener("click",function(event){
+event.preventDefault();
+showError("Phone number is unavailable.");
+});
+}
 
 methods.classList.remove("hidden");
 statusBox.textContent="";
@@ -355,10 +385,21 @@ window.location.href="sms:"+phone+"?body="+encodeURIComponent(message);
 }
 }
 
-document.getElementById("messageButton").addEventListener("click",()=>{
+// Touch phone animation = direct call
+document.getElementById("callAnimation").addEventListener("click",function(event){
+if(!driver||!driver.phone){
+event.preventDefault();
+showError("Phone number is unavailable.");
+}
+});
+
+// Touch message animation = SMS reasons
+document.getElementById("messageAnimation").addEventListener("click",()=>{
+if(!driver)return;
 showReasons("message");
 });
 
+// WhatsApp option remains available
 document.getElementById("whatsappButton").addEventListener("click",()=>{
 showReasons("whatsapp");
 });
@@ -367,7 +408,7 @@ document.getElementById("customSendButton").addEventListener("click",()=>{
 const message=customInput.value.trim();
 
 if(!message){
-showError("Please type your message first.");
+showError("Please type a message first.");
 customInput.focus();
 return;
 }
