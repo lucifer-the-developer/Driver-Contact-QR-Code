@@ -120,6 +120,49 @@ button:disabled {opacity:.5;cursor:not-allowed}
 .secondary {background:#29415f}
 .danger {background:#a83c4a}
 
+.driver-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:14px 0 4px;
+}
+.driver-actions button {min-width:110px}
+.edit-overlay {
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  background:rgba(0,0,0,.72);
+  backdrop-filter:blur(8px);
+}
+.edit-dialog {
+  width:min(100%,620px);
+  max-height:90vh;
+  overflow:auto;
+  background:#10243d;
+  border:1px solid #345273;
+  border-radius:18px;
+  padding:24px;
+  box-shadow:0 20px 70px rgba(0,0,0,.5);
+}
+.edit-dialog textarea {
+  width:100%;
+  min-height:110px;
+  resize:vertical;
+  padding:14px;
+  margin:9px 0 16px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:#071426;
+  color:white;
+  font:16px Arial,sans-serif;
+}
+.modal-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.modal-actions button {flex:1;min-width:120px}
+
 .top {
   display:flex;
   justify-content:space-between;
@@ -391,6 +434,36 @@ label {
   <div id="dashboardMessage" class="message"></div>
 
 </div>
+</div>
+
+<!-- EDIT DRIVER MODAL -->
+<div id="editModal" class="edit-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="editDriverTitle">
+  <div class="edit-dialog">
+    <div class="top">
+      <h2 id="editDriverTitle">Edit Driver Details</h2>
+      <button type="button" class="secondary" id="closeEditButton">Close</button>
+    </div>
+    <form id="editDriverForm">
+      <input type="hidden" id="editDriverId">
+      <label>Full Name *</label>
+      <input type="text" id="editDriverName" required>
+      <label>Vehicle Number</label>
+      <input type="text" id="editDriverVehicle">
+      <label>Phone Number *</label>
+      <input type="tel" id="editDriverPhone" required>
+      <label>WhatsApp Number</label>
+      <input type="tel" id="editDriverWhatsapp">
+      <label>Contact Reasons (one reason per line)</label>
+      <textarea id="editDriverReasons" placeholder="Example: Traffic
+Accident
+Vehicle issue"></textarea>
+      <div id="editMessage" class="message"></div>
+      <div class="modal-actions">
+        <button type="submit" class="primary" id="saveEditButton">Save Changes</button>
+        <button type="button" class="secondary" id="cancelEditButton">Cancel</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <script>
@@ -1083,6 +1156,141 @@ async function downloadDriverQR(
 }
 
 // =================================
+// ADMIN DRIVER MANAGEMENT ACTIONS
+// =================================
+
+async function callManageDriver(action, payload) {
+  const { data: { session }, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+  if (sessionError || !session) {
+    throw new Error("Admin session expired. Please login again.");
+  }
+
+  const { data, error } = await supabaseClient.functions.invoke(
+    "manage-driver",
+    {
+      body: { action, ...payload },
+      headers: { Authorization: `Bearer ${session.access_token}` }
+    }
+  );
+
+  if (error) {
+    let details = error.message || "Driver management request failed.";
+    if (error.context) {
+      try {
+        const response = await error.context.json();
+        if (response.error) details = response.error;
+      } catch (_) {}
+    }
+    throw new Error(details);
+  }
+
+  if (!data || !data.success) {
+    throw new Error(data?.error || "Driver management request failed.");
+  }
+
+  return data;
+}
+
+function openEditDriver(driver) {
+  document.getElementById("editDriverId").value = driver.user_id;
+  document.getElementById("editDriverName").value = driver.full_name || "";
+  document.getElementById("editDriverVehicle").value = driver.vehicle_number || "";
+  document.getElementById("editDriverPhone").value = driver.phone || "";
+  document.getElementById("editDriverWhatsapp").value = driver.whatsapp_number || "";
+  document.getElementById("editDriverReasons").value =
+    Array.isArray(driver.contact_reasons) ? driver.contact_reasons.join("\n") : "";
+  document.getElementById("editMessage").textContent = "";
+  document.getElementById("editMessage").className = "message";
+  document.getElementById("editModal").classList.remove("hidden");
+}
+
+function closeEditDriver() {
+  document.getElementById("editModal").classList.add("hidden");
+  document.getElementById("editDriverForm").reset();
+}
+
+document.getElementById("closeEditButton").addEventListener("click", closeEditDriver);
+document.getElementById("cancelEditButton").addEventListener("click", closeEditDriver);
+
+// =================================
+// SAVE DRIVER EDITS
+// =================================
+
+document.getElementById("editDriverForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const button = document.getElementById("saveEditButton");
+  const message = document.getElementById("editMessage");
+  const userId = document.getElementById("editDriverId").value;
+  const fullName = document.getElementById("editDriverName").value.trim();
+  const vehicleNumber = document.getElementById("editDriverVehicle").value.trim();
+  const phone = document.getElementById("editDriverPhone").value.trim();
+  const whatsapp = document.getElementById("editDriverWhatsapp").value.trim();
+  const contactReasons = document.getElementById("editDriverReasons").value
+    .split(/\r?\n/).map(reason => reason.trim()).filter(Boolean);
+
+  if (!fullName || !phone) {
+    message.textContent = "Full name and phone number are required.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+  message.textContent = "";
+
+  try {
+    await callManageDriver("update", {
+      user_id: userId,
+      full_name: fullName,
+      vehicle_number: vehicleNumber,
+      phone,
+      whatsapp_number: whatsapp || phone,
+      contact_reasons: contactReasons
+    });
+
+    closeEditDriver();
+    const dashboardMessage = document.getElementById("dashboardMessage");
+    dashboardMessage.textContent = "Driver details updated successfully.";
+    dashboardMessage.className = "message success";
+    await loadDrivers();
+  } catch (error) {
+    message.textContent = error.message || "Could not update driver.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save Changes";
+  }
+});
+
+// =================================
+// DELETE DRIVER ACCOUNT
+// =================================
+
+async function deleteDriver(driver) {
+  const driverName = driver.full_name || "this driver";
+  const confirmed = window.confirm(
+    `Permanently delete ${driverName}?\n\nThis removes the driver's contact details, profile and login account. The old QR code will no longer work. This action cannot be undone.`
+  );
+
+  if (!confirmed) return;
+
+  const dashboardMessage = document.getElementById("dashboardMessage");
+  dashboardMessage.textContent = "Deleting driver account...";
+  dashboardMessage.className = "message";
+
+  try {
+    await callManageDriver("delete", { user_id: driver.user_id });
+    dashboardMessage.textContent = `${driverName} and the associated account were permanently deleted.`;
+    dashboardMessage.className = "message success";
+    await loadDrivers();
+  } catch (error) {
+    dashboardMessage.textContent = error.message || "Could not delete driver.";
+    dashboardMessage.className = "message";
+  }
+}
+
+// =================================
 // LOAD DRIVERS
 // =================================
 
@@ -1171,6 +1379,22 @@ async function loadDrivers() {
 
     reasons.textContent =
       "Contact Reasons: " + (reasonList || "None selected");
+
+    // EDIT / DELETE DRIVER ACTIONS
+    const driverActions = document.createElement("div");
+    driverActions.className = "driver-actions";
+
+    const editButton = document.createElement("button");
+    editButton.className = "secondary";
+    editButton.textContent = "Edit Details";
+    editButton.addEventListener("click", () => openEditDriver(driver));
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "danger";
+    deleteButton.textContent = "Delete Driver";
+    deleteButton.addEventListener("click", () => deleteDriver(driver));
+
+    driverActions.append(editButton, deleteButton);
 
     // QR BUTTONS
     const qrActions = document.createElement("div");
@@ -1312,6 +1536,7 @@ async function loadDrivers() {
       phone,
       whatsapp,
       reasons,
+      driverActions,
       qrActions,
       qrArea
     );
