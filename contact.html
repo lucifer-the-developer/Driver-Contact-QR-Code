@@ -6,86 +6,141 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071426">
 <title>Driver Contact</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root{--bg:#071426;--card:#10243d;--blue:#2f80ed;--text:#f4f7fb;--muted:#a9b8ca}
+:root{
+--bg:#071426;
+--card:#10243d;
+--blue:#2f80ed;
+--text:#f4f7fb;
+--muted:#a9b8ca;
+}
+
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:25px 15px;font-family:Arial,sans-serif;color:var(--text);background:radial-gradient(circle at top right,#153d68,transparent 45%),var(--bg)}
-.container{max-width:460px;margin:35px auto}
-.card{background:rgba(16,36,61,.88);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:28px;box-shadow:0 15px 45px rgba(0,0,0,.3);backdrop-filter:blur(15px)}
-.header{text-align:center;margin-bottom:28px}
-.logo{font-size:42px;margin-bottom:10px}
-h1{font-size:27px;margin:0 0 10px}
-.subtitle{color:var(--muted);font-size:14px;line-height:1.5}
-.driver-name{font-size:21px;font-weight:bold;margin-top:12px;color:#7eb8ff}
 
-.contact-button{width:100%;display:flex;align-items:center;justify-content:center;gap:13px;padding:17px;margin-top:13px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:#102b49;color:white;font-size:16px;font-weight:bold;cursor:pointer;text-decoration:none}
-.contact-button:hover{background:#183c63}
-.contact-button .symbol{font-size:23px}
-.call{background:linear-gradient(135deg,#1769c7,#2f80ed)}
-.whatsapp{background:linear-gradient(135deg,#087d48,#16a765)}
-.whatsapp img{width:27px;height:27px;display:block}
+body{
+margin:0;
+min-height:100vh;
+padding:25px 15px;
+font-family:Arial,sans-serif;
+color:var(--text);
+background:radial-gradient(circle at top right,#153d68,transparent 45%),var(--bg);
+}
 
-.section-title{margin:25px 0 8px;font-size:18px}
-.reason-button{width:100%;display:block;text-align:left;margin-top:10px;padding:15px;color:white;background:#0a1d33;border:1px solid rgba(255,255,255,.12);border-radius:11px;font-size:15px;cursor:pointer}
-.reason-button:hover{border-color:var(--blue);background:#153354}
+.container{
+max-width:460px;
+margin:35px auto;
+}
 
-.hidden{display:none!important}
-.status{text-align:center;color:#ffaaaa;padding:15px 0;line-height:1.5}
-.footer{text-align:center;color:#8195ad;font-size:12px;margin-top:25px}
-.back-button{display:block;width:100%;padding:12px;margin-top:15px;border:1px solid rgba(255,255,255,.15);background:transparent;color:white;border-radius:10px;cursor:pointer}
+.card{
+background:rgba(16,36,61,.88);
+border:1px solid rgba(255,255,255,.12);
+border-radius:22px;
+padding:28px;
+box-shadow:0 15px 45px rgba(0,0,0,.3);
+backdrop-filter:blur(15px);
+}
 
-.custom-box{margin-top:16px;padding:16px;background:#0a1d33;border:1px solid rgba(255,255,255,.12);border-radius:12px}
-.custom-box label{display:block;margin-bottom:10px;font-size:14px;color:#dce8f6}
-textarea{width:100%;min-height:120px;resize:vertical;padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#071a30;color:white;font-family:Arial,sans-serif;font-size:15px;line-height:1.5;outline:none}
-textarea:focus{border-color:var(--blue)}
-.send-button{width:100%;margin-top:13px;padding:15px;border:0;border-radius:10px;background:linear-gradient(135deg,#2f80ed,#1760c5);color:white;font-size:15px;font-weight:bold;cursor:pointer}
+.header{
+text-align:center;
+margin-bottom:25px;
+}
 
-/* Calling & Messaging Animation */
+.logo{
+font-size:42px;
+margin-bottom:10px;
+}
+
+h1{
+font-size:27px;
+margin:0 0 10px;
+}
+
+.subtitle{
+color:var(--muted);
+font-size:14px;
+line-height:1.5;
+}
+
+.driver-name{
+font-size:21px;
+font-weight:bold;
+margin-top:12px;
+color:#7eb8ff;
+}
+
+/* THREE ROUND CONTACT ICONS */
 
 .communication-animation{
 display:flex;
 justify-content:center;
 align-items:center;
-gap:35px;
-margin:24px auto 28px;
+gap:25px;
+margin:30px auto 20px;
 }
 
 .animation-item{
 position:relative;
-width:65px;
-height:65px;
+width:76px;
+height:76px;
 display:flex;
 justify-content:center;
 align-items:center;
 border-radius:50%;
-background:#102b49;
-border:1px solid rgba(255,255,255,.12);
+border:1px solid rgba(255,255,255,.15);
+cursor:pointer;
+text-decoration:none;
+-webkit-tap-highlight-color:transparent;
+transition:transform .25s ease,box-shadow .25s ease;
+outline:none;
+}
+
+.animation-item:hover{
+transform:scale(1.1);
+}
+
+.animation-item:active{
+transform:scale(.88);
 }
 
 .animation-item.calling{
-box-shadow:0 0 22px rgba(47,128,237,.35);
+background:#123b69;
+box-shadow:0 0 22px rgba(47,128,237,.4);
 }
 
 .animation-item.messaging{
-box-shadow:0 0 22px rgba(22,167,101,.3);
+background:#123b69;
+box-shadow:0 0 22px rgba(47,128,237,.3);
+}
+
+.animation-item.whatsapp-icon{
+background:#087d48;
+box-shadow:0 0 22px rgba(22,167,101,.4);
 }
 
 .phone-animation{
-font-size:30px;
+font-size:35px;
 animation:phoneRing 1.5s infinite ease-in-out;
 }
 
 .message-animation{
-font-size:29px;
+font-size:34px;
+animation:messageFloat 2s infinite ease-in-out;
+}
+
+.whatsapp-animation{
+width:40px;
+height:40px;
+display:block;
 animation:messageFloat 2s infinite ease-in-out;
 }
 
 .message-dot{
 position:absolute;
-width:9px;
-height:9px;
+width:10px;
+height:10px;
 border-radius:50%;
 background:#16a765;
 top:5px;
@@ -97,10 +152,117 @@ animation:dotPulse 1s infinite;
 text-align:center;
 color:#a9b8ca;
 font-size:12px;
-margin-top:-15px;
+margin-top:15px;
 margin-bottom:25px;
 letter-spacing:.5px;
 }
+
+/* REASON SECTION */
+
+.section-title{
+margin:25px 0 8px;
+font-size:18px;
+}
+
+.reason-button{
+width:100%;
+display:block;
+text-align:left;
+margin-top:10px;
+padding:15px;
+color:white;
+background:#0a1d33;
+border:1px solid rgba(255,255,255,.12);
+border-radius:11px;
+font-size:15px;
+cursor:pointer;
+}
+
+.reason-button:hover{
+border-color:var(--blue);
+background:#153354;
+}
+
+.hidden{
+display:none!important;
+}
+
+.status{
+text-align:center;
+color:#ffaaaa;
+padding:15px 0;
+line-height:1.5;
+}
+
+.footer{
+text-align:center;
+color:#8195ad;
+font-size:12px;
+margin-top:25px;
+}
+
+.back-button{
+display:block;
+width:100%;
+padding:12px;
+margin-top:15px;
+border:1px solid rgba(255,255,255,.15);
+background:transparent;
+color:white;
+border-radius:10px;
+cursor:pointer;
+}
+
+/* CUSTOM MESSAGE */
+
+.custom-box{
+margin-top:16px;
+padding:16px;
+background:#0a1d33;
+border:1px solid rgba(255,255,255,.12);
+border-radius:12px;
+}
+
+.custom-box label{
+display:block;
+margin-bottom:10px;
+font-size:14px;
+color:#dce8f6;
+}
+
+textarea{
+width:100%;
+min-height:120px;
+resize:vertical;
+padding:14px;
+border-radius:10px;
+border:1px solid rgba(255,255,255,.15);
+background:#071a30;
+color:white;
+font-family:Arial,sans-serif;
+font-size:15px;
+line-height:1.5;
+outline:none;
+}
+
+textarea:focus{
+border-color:var(--blue);
+}
+
+.send-button{
+width:100%;
+margin-top:13px;
+padding:15px;
+border:0;
+border-radius:10px;
+background:linear-gradient(135deg,#2f80ed,#1760c5);
+color:white;
+font-size:15px;
+font-weight:bold;
+cursor:pointer;
+}
+
+/* ANIMATIONS */
 
 @keyframes phoneRing{
 0%,100%{transform:rotate(0)}
@@ -111,7 +273,7 @@ letter-spacing:.5px;
 
 @keyframes messageFloat{
 0%,100%{transform:translateY(0)}
-50%{transform:translateY(-9px)}
+50%{transform:translateY(-7px)}
 }
 
 @keyframes dotPulse{
@@ -120,7 +282,10 @@ letter-spacing:.5px;
 }
 
 @media(prefers-reduced-motion:reduce){
-.phone-animation,.message-animation,.message-dot{
+.phone-animation,
+.message-animation,
+.whatsapp-animation,
+.message-dot{
 animation:none;
 }
 }
@@ -128,92 +293,154 @@ animation:none;
 @media(max-width:480px){
 .card{padding:23px}
 .container{margin:15px auto}
+.communication-animation{gap:20px}
+.animation-item{width:72px;height:72px}
 }
 </style>
 </head>
 
 <body>
+
 <div class="container">
 <div class="card">
 
 <div class="header">
-<div class="logo">🚘</div>
-<h1>Driver Contact</h1>
-<div class="subtitle">Contact the vehicle driver</div>
-<div class="driver-name" id="driverName">Loading...</div>
 
-<!-- Calling & Messaging Animation -->
+<div class="logo">🚘</div>
+
+<h1>Driver Contact</h1>
+
+<div class="subtitle">
+Contact the vehicle driver
+</div>
+
+<div class="driver-name" id="driverName">
+Loading...
+</div>
+
+<!-- THREE ROUND CONTACT ICONS -->
+
 <div class="communication-animation">
 
-<div class="animation-item calling">
-<span class="phone-animation">📞</span>
-</div>
+<!-- CALL -->
+<a
+class="animation-item calling"
+id="callButton"
+href="#"
+aria-label="Call Driver">
 
-<div class="animation-item messaging">
+<span class="phone-animation">📞</span>
+
+</a>
+
+<!-- SMS MESSAGE -->
+<button
+class="animation-item messaging"
+id="messageButton"
+type="button"
+aria-label="Message">
+
 <span class="message-animation">💬</span>
+
+</button>
+
+<!-- WHATSAPP -->
+<button
+class="animation-item whatsapp-icon"
+id="whatsappButton"
+type="button"
+aria-label="WhatsApp">
+
+<img
+class="whatsapp-animation"
+src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"
+alt="WhatsApp">
+
 <span class="message-dot"></span>
-</div>
+
+</button>
 
 </div>
 
 <div class="animation-caption">
-Easy Calling • Quick Messaging
+Choose your contact method
 </div>
 
 </div>
 
-<div id="contactMethods" class="hidden">
-
-<a class="contact-button call" id="callButton">
-<span class="symbol">📞</span>Call Driver
-</a>
-
-<button class="contact-button" id="messageButton">
-<span class="symbol">💬</span>Message
-</button>
-
-<button class="contact-button whatsapp" id="whatsappButton">
-<img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"
-alt="WhatsApp"
-width="27"
-height="27">
-WhatsApp
-</button>
-
-</div>
+<!-- REASON SECTION -->
 
 <div id="reasonSection" class="hidden">
-<h2 class="section-title">Select Contact Reason</h2>
-<p class="subtitle">Select a reason to prepare your message.</p>
+
+<h2 class="section-title">
+Select Contact Reason
+</h2>
+
+<p class="subtitle">
+Select a reason to prepare your message.
+</p>
 
 <div id="reasonList"></div>
 
 <div id="customMessageBox" class="custom-box hidden">
-<label for="customMessage">Type your message</label>
-<textarea id="customMessage" maxlength="1000" placeholder="Type your message here..."></textarea>
-<button class="send-button" id="customSendButton">Continue</button>
+
+<label for="customMessage">
+Type your message
+</label>
+
+<textarea
+id="customMessage"
+maxlength="1000"
+placeholder="Type your message here..."></textarea>
+
+<button
+class="send-button"
+id="customSendButton">
+Continue
+</button>
+
 </div>
 
-<button class="back-button" id="backButton">← Back to Contact Options</button>
+<button
+class="back-button"
+id="backButton">
+← Back to Contact Options
+</button>
+
 </div>
 
 <div id="status" class="status"></div>
-<div class="footer">DriverContact</div>
+
+<div class="footer">
+DriverContact
+</div>
 
 </div>
 </div>
 
 <script>
+
 const SUPABASE_URL="https://yzkkpqaaimwuekblkacl.supabase.co";
+
 const SUPABASE_KEY="sb_publishable_qFStiR5FZb0PgKTkmhYSFA_BBS4z_UX";
-const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const supabaseClient=supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
 
 const FIXED_MESSAGES={
+
 "Traffic":"Hello, your vehicle is causing traffic. Could you please check?",
+
 "Accident":"Hello, there seems to be an accident involving your vehicle. Please check.",
+
 "Parking":"Hello, your vehicle appears to be parked in a restricted area. Could you please check?",
+
 "Vehicle Blocking":"Hello, your vehicle is blocking the way. Please move it.",
+
 "Lights On":"Hello, your vehicle lights are still on. Please check."
+
 };
 
 let driver=null;
@@ -222,174 +449,318 @@ let selectedMethod=null;
 const params=new URLSearchParams(location.search);
 const driverId=params.get("id");
 
-const methods=document.getElementById("contactMethods");
 const reasonSection=document.getElementById("reasonSection");
+
 const statusBox=document.getElementById("status");
+
 const customBox=document.getElementById("customMessageBox");
+
 const customInput=document.getElementById("customMessage");
 
+
 function normalizeWhatsApp(number){
+
 let value=String(number||"").replace(/\D/g,"");
-if(value.startsWith("0"))value="94"+value.substring(1);
-return value;
+
+if(value.startsWith("0")){
+value="94"+value.substring(1);
 }
+
+return value;
+
+}
+
 
 function showError(message){
+
 statusBox.textContent=message;
+
 }
 
+
+// LOAD DRIVER DETAILS
+
 async function loadDriver(){
+
 if(!driverId){
+
 showError("Invalid QR Code. Driver ID is missing.");
+
 document.getElementById("driverName").textContent="Driver not found";
+
 return;
+
 }
 
 try{
+
 const {data,error}=await supabaseClient.rpc(
 "get_driver_contact",
 {p_user_id:driverId}
 );
 
 if(error)throw error;
-if(!data||data.length===0)throw new Error("Driver details could not be found.");
+
+if(!data||data.length===0){
+
+throw new Error("Driver details could not be found.");
+
+}
 
 driver=data[0];
 
-document.getElementById("driverName").textContent=driver.full_name||"Driver";
-document.getElementById("callButton").href="tel:"+driver.phone;
+document.getElementById("driverName").textContent=
+driver.full_name||"Driver";
 
-methods.classList.remove("hidden");
+document.getElementById("callButton").href=
+driver.phone?"tel:"+driver.phone:"#";
+
 statusBox.textContent="";
 
 }catch(error){
+
 console.error(error);
+
 document.getElementById("driverName").textContent="Driver not found";
+
 showError("Unable to load driver details. Please try again.");
-}
+
 }
 
+}
+
+
+// GET AVAILABLE REASONS
+
 function getAvailableReasons(){
+
 const saved=driver.contact_reasons;
+
 let selected=[];
 
 if(Array.isArray(saved)){
+
 selected=saved;
+
 }else if(saved&&typeof saved==="object"&&Array.isArray(saved.selected)){
+
 selected=saved.selected;
+
 }
 
 const reasons=[];
 
 selected.forEach(reason=>{
+
 if(FIXED_MESSAGES[reason]){
+
 reasons.push({
+
 reason:reason,
+
 message:FIXED_MESSAGES[reason]
+
 });
+
 }
+
 });
 
 reasons.push({
+
 reason:"Other",
+
 message:null
+
 });
 
 return reasons;
+
 }
 
+
+// SHOW REASONS
+
 function showReasons(method){
+
 selectedMethod=method;
 
-methods.classList.add("hidden");
 reasonSection.classList.remove("hidden");
+
 customBox.classList.add("hidden");
+
 customInput.value="";
+
 statusBox.textContent="";
 
 const list=document.getElementById("reasonList");
+
 list.innerHTML="";
 
 const reasons=getAvailableReasons();
 
 reasons.forEach(item=>{
+
 const button=document.createElement("button");
+
 button.className="reason-button";
+
 button.textContent="➜  "+item.reason;
 
 button.addEventListener("click",()=>{
+
 if(item.reason==="Other"){
+
 customBox.classList.remove("hidden");
+
 customInput.focus();
+
 }else{
+
 customBox.classList.add("hidden");
+
 sendMessage(item.message);
+
 }
+
 });
 
 list.appendChild(button);
+
 });
+
 }
 
+
+// SEND MESSAGE
+
 function sendMessage(message){
+
 if(!message||!message.trim()){
+
 showError("Please enter a message.");
+
 return;
+
 }
 
 if(selectedMethod==="whatsapp"){
-const number=normalizeWhatsApp(driver.whatsapp_number||driver.phone);
+
+const number=normalizeWhatsApp(
+driver.whatsapp_number||driver.phone
+);
 
 if(!number){
+
 showError("WhatsApp number is unavailable.");
+
 return;
+
 }
 
-const url="https://wa.me/"+number+"?text="+encodeURIComponent(message);
+const url="https://wa.me/"+number+
+"?text="+encodeURIComponent(message);
+
 window.location.href=url;
 
 }else if(selectedMethod==="message"){
+
 const phone=String(driver.phone||"").trim();
 
 if(!phone){
+
 showError("Phone number is unavailable.");
+
 return;
+
 }
 
-window.location.href="sms:"+phone+"?body="+encodeURIComponent(message);
+window.location.href=
+"sms:"+phone+"?body="+encodeURIComponent(message);
+
 }
+
 }
+
+
+// CALL ICON
+
+document.getElementById("callButton").addEventListener("click",function(event){
+
+if(!driver||!driver.phone){
+
+event.preventDefault();
+
+showError("Phone number is unavailable.");
+
+}
+
+});
+
+
+// MESSAGE ICON
 
 document.getElementById("messageButton").addEventListener("click",()=>{
+
+if(!driver)return;
+
 showReasons("message");
+
 });
+
+
+// WHATSAPP ICON
 
 document.getElementById("whatsappButton").addEventListener("click",()=>{
+
+if(!driver)return;
+
 showReasons("whatsapp");
+
 });
 
+
+// CUSTOM MESSAGE CONTINUE
+
 document.getElementById("customSendButton").addEventListener("click",()=>{
+
 const message=customInput.value.trim();
 
 if(!message){
+
 showError("Please type a message first.");
+
 customInput.focus();
+
 return;
+
 }
 
 sendMessage(message);
+
 });
+
+
+// BACK BUTTON
 
 document.getElementById("backButton").addEventListener("click",()=>{
+
 reasonSection.classList.add("hidden");
-methods.classList.remove("hidden");
+
 customBox.classList.add("hidden");
+
 customInput.value="";
+
 selectedMethod=null;
+
 statusBox.textContent="";
+
 });
 
+
 loadDriver();
+
 </script>
+
 </body>
 </html>
