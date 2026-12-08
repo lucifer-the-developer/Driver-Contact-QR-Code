@@ -153,32 +153,6 @@ label {
   color:var(--muted);
 }
 
-.reason-list {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-  margin:12px 0 18px;
-}
-
-.reason-option {
-  display:flex;
-  align-items:center;
-  gap:9px;
-  background:#071426;
-  border:1px solid var(--border);
-  padding:12px;
-  border-radius:9px;
-  color:var(--text);
-  cursor:pointer;
-}
-
-.reason-option input {
-  width:18px;
-  height:18px;
-  margin:0;
-  accent-color:var(--blue);
-}
-
 .form-grid {
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -247,7 +221,6 @@ label {
   }
   .logo {font-size:22px;margin-bottom:20px}
   .form-grid {grid-template-columns:1fr}
-  .reason-list {grid-template-columns:1fr}
 }
 
 @media(prefers-reduced-motion:reduce) {
@@ -345,45 +318,6 @@ label {
                  placeholder="Minimum 6 characters"
                  minlength="6" required>
         </div>
-
-      </div>
-
-      <h3>Contact Reasons</h3>
-      <p class="muted">
-        Select the reasons drivers can be contacted about.
-      </p>
-
-      <div class="reason-list">
-
-        <label class="reason-option">
-          <input type="checkbox" name="reason" value="Traffic">
-          Traffic
-        </label>
-
-        <label class="reason-option">
-          <input type="checkbox" name="reason" value="Accident">
-          Accident
-        </label>
-
-        <label class="reason-option">
-          <input type="checkbox" name="reason" value="Parking">
-          Parking
-        </label>
-
-        <label class="reason-option">
-          <input type="checkbox" name="reason" value="Vehicle Blocking">
-          Vehicle Blocking
-        </label>
-
-        <label class="reason-option">
-          <input type="checkbox" name="reason" value="Lights On">
-          Lights On
-        </label>
-
-        <label class="reason-option">
-          <input type="checkbox" name="reason" value="Other">
-          Other
-        </label>
 
       </div>
 
@@ -593,12 +527,6 @@ document.getElementById("driverForm")
   const password =
     document.getElementById("driverPassword").value;
 
-  const reasons = Array.from(
-    document.querySelectorAll(
-      'input[name="reason"]:checked'
-    )
-  ).map(item => item.value);
-
   if (!fullName || !email || !phone || !password) {
     createMessage.textContent =
       "Please complete all required fields.";
@@ -637,7 +565,7 @@ document.getElementById("driverForm")
             phone:phone,
             whatsapp_number:whatsapp || phone,
             password:password,
-            contact_reasons:reasons
+            contact_reasons:[]
           },
           headers: {
             Authorization: `Bearer ${session.access_token}`
