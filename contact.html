@@ -19,24 +19,115 @@ body{margin:0;min-height:100vh;padding:25px 15px;font-family:Arial,sans-serif;co
 h1{font-size:27px;margin:0 0 10px}
 .subtitle{color:var(--muted);font-size:14px;line-height:1.5}
 .driver-name{font-size:21px;font-weight:bold;margin-top:12px;color:#7eb8ff}
+
 .contact-button{width:100%;display:flex;align-items:center;justify-content:center;gap:13px;padding:17px;margin-top:13px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:#102b49;color:white;font-size:16px;font-weight:bold;cursor:pointer;text-decoration:none}
 .contact-button:hover{background:#183c63}
 .contact-button .symbol{font-size:23px}
 .call{background:linear-gradient(135deg,#1769c7,#2f80ed)}
 .whatsapp{background:linear-gradient(135deg,#087d48,#16a765)}
+
 .section-title{margin:25px 0 8px;font-size:18px}
 .reason-button{width:100%;display:block;text-align:left;margin-top:10px;padding:15px;color:white;background:#0a1d33;border:1px solid rgba(255,255,255,.12);border-radius:11px;font-size:15px;cursor:pointer}
 .reason-button:hover{border-color:var(--blue);background:#153354}
+
 .hidden{display:none!important}
 .status{text-align:center;color:#ffaaaa;padding:15px 0;line-height:1.5}
 .footer{text-align:center;color:#8195ad;font-size:12px;margin-top:25px}
 .back-button{display:block;width:100%;padding:12px;margin-top:15px;border:1px solid rgba(255,255,255,.15);background:transparent;color:white;border-radius:10px;cursor:pointer}
+
 .custom-box{margin-top:16px;padding:16px;background:#0a1d33;border:1px solid rgba(255,255,255,.12);border-radius:12px}
 .custom-box label{display:block;margin-bottom:10px;font-size:14px;color:#dce8f6}
 textarea{width:100%;min-height:120px;resize:vertical;padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#071a30;color:white;font-family:Arial,sans-serif;font-size:15px;line-height:1.5;outline:none}
 textarea:focus{border-color:var(--blue)}
 .send-button{width:100%;margin-top:13px;padding:15px;border:0;border-radius:10px;background:linear-gradient(135deg,#2f80ed,#1760c5);color:white;font-size:15px;font-weight:bold;cursor:pointer}
-@media(max-width:480px){.card{padding:23px}.container{margin:15px auto}}
+
+/* Calling & Messaging Animation */
+
+.communication-animation{
+display:flex;
+justify-content:center;
+align-items:center;
+gap:35px;
+margin:24px auto 28px;
+}
+
+.animation-item{
+position:relative;
+width:65px;
+height:65px;
+display:flex;
+justify-content:center;
+align-items:center;
+border-radius:50%;
+background:#102b49;
+border:1px solid rgba(255,255,255,.12);
+}
+
+.animation-item.calling{
+box-shadow:0 0 22px rgba(47,128,237,.35);
+}
+
+.animation-item.messaging{
+box-shadow:0 0 22px rgba(22,167,101,.3);
+}
+
+.phone-animation{
+font-size:30px;
+animation:phoneRing 1.5s infinite ease-in-out;
+}
+
+.message-animation{
+font-size:29px;
+animation:messageFloat 2s infinite ease-in-out;
+}
+
+.message-dot{
+position:absolute;
+width:9px;
+height:9px;
+border-radius:50%;
+background:#16a765;
+top:5px;
+right:5px;
+animation:dotPulse 1s infinite;
+}
+
+.animation-caption{
+text-align:center;
+color:#a9b8ca;
+font-size:12px;
+margin-top:-15px;
+margin-bottom:25px;
+letter-spacing:.5px;
+}
+
+@keyframes phoneRing{
+0%,100%{transform:rotate(0)}
+10%,30%,50%{transform:rotate(-12deg)}
+20%,40%,60%{transform:rotate(12deg)}
+70%{transform:rotate(0)}
+}
+
+@keyframes messageFloat{
+0%,100%{transform:translateY(0)}
+50%{transform:translateY(-9px)}
+}
+
+@keyframes dotPulse{
+0%,100%{transform:scale(1);opacity:1}
+50%{transform:scale(1.5);opacity:.5}
+}
+
+@media(prefers-reduced-motion:reduce){
+.phone-animation,.message-animation,.message-dot{
+animation:none;
+}
+}
+
+@media(max-width:480px){
+.card{padding:23px}
+.container{margin:15px auto}
+}
 </style>
 </head>
 
@@ -49,9 +140,29 @@ textarea:focus{border-color:var(--blue)}
 <h1>Driver Contact</h1>
 <div class="subtitle">Contact the vehicle driver</div>
 <div class="driver-name" id="driverName">Loading...</div>
+
+<!-- Calling & Messaging Animation -->
+<div class="communication-animation">
+
+<div class="animation-item calling">
+<span class="phone-animation">📞</span>
+</div>
+
+<div class="animation-item messaging">
+<span class="message-animation">💬</span>
+<span class="message-dot"></span>
+</div>
+
+</div>
+
+<div class="animation-caption">
+Easy Calling • Quick Messaging
+</div>
+
 </div>
 
 <div id="contactMethods" class="hidden">
+
 <a class="contact-button call" id="callButton">
 <span class="symbol">📞</span>Call Driver
 </a>
@@ -63,6 +174,7 @@ textarea:focus{border-color:var(--blue)}
 <button class="contact-button whatsapp" id="whatsappButton">
 <span class="symbol">🟢</span>WhatsApp
 </button>
+
 </div>
 
 <div id="reasonSection" class="hidden">
@@ -173,7 +285,6 @@ message:FIXED_MESSAGES[reason]
 }
 });
 
-// Other is always available to passengers.
 reasons.push({
 reason:"Other",
 message:null
