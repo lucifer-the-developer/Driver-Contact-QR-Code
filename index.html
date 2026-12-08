@@ -10,6 +10,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
+<!-- Premium Sticker Font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
 :root {
   --bg:#071426;
@@ -528,18 +533,26 @@ document.getElementById("loginForm")
 
   loginMessage.textContent = "";
 
-  const {error} = await supabaseClient.auth
-    .signInWithPassword({email,password});
+  try {
 
-  button.disabled = false;
-  button.textContent = "Login";
+    const {error} = await supabaseClient.auth
+      .signInWithPassword({email,password});
 
-  if (error) {
-    loginMessage.textContent = error.message;
-    return;
+    if (error) throw error;
+
+    await checkAdmin();
+
+  } catch(error) {
+
+    loginMessage.textContent =
+      error.message || "Login failed.";
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Login";
+
   }
-
-  await checkAdmin();
 
 });
 
@@ -718,9 +731,13 @@ async function generateDriverSticker(driverId,driverName) {
     );
   }
 
+  // Load premium font before drawing
+  await document.fonts.load('500 76px "Cormorant Garamond"');
+  await document.fonts.load('600 100px "Cormorant Garamond"');
+
   const url = getDriverContactURL(driverId);
 
-  // Generate QR separately
+  // Generate QR
   const qrContainer = document.createElement("div");
 
   new QRCode(qrContainer, {
@@ -734,7 +751,6 @@ async function generateDriverSticker(driverId,driverName) {
 
   let qrCanvas = qrContainer.querySelector("canvas");
 
-  // Fallback if QR library returns an image
   if (!qrCanvas) {
 
     const qrImage = qrContainer.querySelector("img");
@@ -764,7 +780,7 @@ async function generateDriverSticker(driverId,driverName) {
 
   }
 
-  // High-resolution sticker canvas
+  // Sticker canvas
   const canvas = document.createElement("canvas");
 
   canvas.width = 1200;
@@ -772,7 +788,7 @@ async function generateDriverSticker(driverId,driverName) {
 
   const ctx = canvas.getContext("2d");
 
-  // Premium navy background
+  // Navy luxury background
   const bg = ctx.createLinearGradient(0,0,1200,1600);
 
   bg.addColorStop(0,"#071426");
@@ -794,10 +810,10 @@ async function generateDriverSticker(driverId,driverName) {
   ctx.fillStyle = glow;
   ctx.fillRect(0,0,1200,1600);
 
-  // Outer frame shadow
+  // Outer shadow
   ctx.save();
 
-  ctx.shadowColor = "rgba(47,128,237,.45)";
+  ctx.shadowColor = "rgba(47,128,237,.4)";
   ctx.shadowBlur = 35;
 
   roundedRect(ctx,45,45,1110,1510,48);
@@ -826,7 +842,7 @@ async function generateDriverSticker(driverId,driverName) {
 
   // Inner blue frame
   ctx.lineWidth = 3;
-  ctx.strokeStyle = "rgba(47,128,237,.8)";
+  ctx.strokeStyle = "rgba(47,128,237,.65)";
 
   roundedRect(ctx,68,68,1064,1464,36);
   ctx.stroke();
@@ -842,35 +858,43 @@ async function generateDriverSticker(driverId,driverName) {
 
   ctx.fillStyle = accent;
 
-  roundedRect(ctx,300,145,600,7,4);
+  roundedRect(ctx,300,145,600,5,3);
   ctx.fill();
 
-  // Main heading
+  // Typography
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
 
-  ctx.font = "bold 66px Arial";
-  ctx.fillStyle = "#ffffff";
+  // SCAN TO CONTACT
+  ctx.font = '500 76px "Cormorant Garamond"';
+  ctx.fillStyle = "#c5d4e5";
 
-  ctx.fillText("SCAN TO CONTACT",600,330);
+  ctx.fillText("SCAN TO CONTACT",600,340);
 
   // YOUR DRIVER
-  ctx.font = "bold 78px Arial";
+  const headingGradient = ctx.createLinearGradient(
+    300,0,900,0
+  );
 
-  ctx.fillStyle = "#55a4ff";
+  headingGradient.addColorStop(0,"#91b5d9");
+  headingGradient.addColorStop(.5,"#edf4fc");
+  headingGradient.addColorStop(1,"#91b5d9");
 
-  ctx.fillText("YOUR DRIVER",600,425);
+  ctx.font = '600 100px "Cormorant Garamond"';
+  ctx.fillStyle = headingGradient;
 
-  // Small subtitle
-  ctx.font = "27px Arial";
-  ctx.fillStyle = "#a9c4e2";
+  ctx.fillText("YOUR DRIVER",600,450);
+
+  // Elegant subtitle
+  ctx.font = '400 30px "Cormorant Garamond"';
+  ctx.fillStyle = "rgba(190,210,232,.72)";
 
   ctx.fillText(
     "Scan this QR code to contact the vehicle driver",
-    600,495
+    600,515
   );
 
-  // QR white panel shadow
+  // QR white panel
   ctx.save();
 
   ctx.shadowColor = "rgba(0,0,0,.5)";
@@ -883,7 +907,7 @@ async function generateDriverSticker(driverId,driverName) {
 
   ctx.restore();
 
-  // QR code with clear white quiet zone
+  // QR code - high contrast
   ctx.drawImage(
     qrCanvas,
     285,665,
@@ -895,7 +919,7 @@ async function generateDriverSticker(driverId,driverName) {
 
   let displayName = safeName;
 
-  ctx.font = "bold 54px Arial";
+  ctx.font = '600 70px "Cormorant Garamond"';
 
   while (
     ctx.measureText(displayName).width > 950 &&
@@ -908,7 +932,17 @@ async function generateDriverSticker(driverId,driverName) {
     displayName = displayName.trim() + "...";
   }
 
-  ctx.fillStyle = "#ffffff";
+  const nameGradient = ctx.createLinearGradient(
+    300,0,900,0
+  );
+
+  nameGradient.addColorStop(0,"#9ebbd9");
+  nameGradient.addColorStop(.5,"#f0f5fc");
+  nameGradient.addColorStop(1,"#9ebbd9");
+
+  ctx.font = '600 70px "Cormorant Garamond"';
+  ctx.fillStyle = nameGradient;
+
   ctx.fillText(displayName,600,1480);
 
   // Bottom accent
