@@ -18,9 +18,7 @@
 --border:rgba(255,255,255,.15);
 }
 
-*{
-box-sizing:border-box;
-}
+*{box-sizing:border-box;}
 
 body{
 margin:0;
@@ -34,10 +32,7 @@ isolation:isolate;
 overflow-x:hidden;
 }
 
-/* MULTI-COLOUR ANIMATED BACKGROUND */
-
-body::before,
-body::after{
+body::before,body::after{
 content:"";
 position:fixed;
 inset:-50%;
@@ -79,21 +74,16 @@ animation:colourFlowReverse 35s ease-in-out infinite alternate;
 100%{transform:translate(-4%,5%) rotate(-5deg) scale(1.04)}
 }
 
-/* MAIN CONTAINER */
-
 .container{
 width:100%;
 max-width:650px;
 margin:35px auto;
 }
 
-/* PREMIUM GLASS CARD */
-
 .card{
 position:relative;
 isolation:isolate;
 overflow:hidden;
-
 background:
 linear-gradient(
 135deg,
@@ -102,27 +92,18 @@ rgba(255,255,255,.025) 45%,
 rgba(47,128,237,.075)
 ),
 rgba(5,16,36,.48);
-
 border:1px solid rgba(190,210,255,.23);
 border-radius:25px;
 padding:28px;
-
 backdrop-filter:blur(28px) saturate(160%);
 -webkit-backdrop-filter:blur(28px) saturate(160%);
-
 box-shadow:
 0 25px 70px rgba(0,0,0,.48),
 0 0 35px rgba(47,128,237,.13),
 inset 0 1px 1px rgba(255,255,255,.2),
 inset 0 -1px 1px rgba(255,255,255,.04);
-
-transition:
-border-color .35s ease,
-box-shadow .35s ease,
-transform .35s ease;
+transition:border-color .35s ease,box-shadow .35s ease,transform .35s ease;
 }
-
-/* GLASS REFLECTION */
 
 .card::before{
 content:"";
@@ -131,19 +112,9 @@ inset:0;
 border-radius:inherit;
 pointer-events:none;
 z-index:-1;
-
 background:
-radial-gradient(
-ellipse at 10% 0%,
-rgba(255,255,255,.16),
-transparent 45%
-),
-linear-gradient(
-120deg,
-rgba(47,128,237,.07),
-transparent 40%,
-rgba(175,80,220,.06)
-);
+radial-gradient(ellipse at 10% 0%,rgba(255,255,255,.16),transparent 45%),
+linear-gradient(120deg,rgba(47,128,237,.07),transparent 40%,rgba(175,80,220,.06));
 }
 
 .card:hover{
@@ -154,24 +125,14 @@ box-shadow:
 inset 0 1px 1px rgba(255,255,255,.24);
 }
 
-h1,h2{
-margin-top:0;
-}
-
-h1{
-font-size:27px;
-}
-
-h2{
-font-size:21px;
-}
+h1,h2{margin-top:0;}
+h1{font-size:27px;}
+h2{font-size:21px;}
 
 .subtitle{
 color:var(--muted);
 margin-bottom:25px;
 }
-
-/* LABELS */
 
 label{
 display:block;
@@ -180,47 +141,29 @@ font-size:14px;
 color:#dce8f6;
 }
 
-/* GLASS INPUTS */
-
 input{
 width:100%;
 padding:14px;
 border-radius:12px;
-
 border:1px solid rgba(190,210,255,.17);
-
 background:
-linear-gradient(
-135deg,
-rgba(255,255,255,.055),
-rgba(255,255,255,.015)
-),
+linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.015)),
 rgba(3,12,29,.42);
-
 color:white;
 font-size:15px;
 outline:none;
-
 backdrop-filter:blur(10px);
 -webkit-backdrop-filter:blur(10px);
-
 transition:.3s ease;
 }
 
-input::placeholder{
-color:rgba(210,225,245,.48);
-}
+input::placeholder{color:rgba(210,225,245,.48);}
 
 input:focus{
 border-color:rgba(80,155,255,.8);
 background:rgba(20,48,85,.5);
-
-box-shadow:
-0 0 0 3px rgba(47,128,237,.1),
-0 0 22px rgba(47,128,237,.18);
+box-shadow:0 0 0 3px rgba(47,128,237,.1),0 0 22px rgba(47,128,237,.18);
 }
-
-/* BUTTONS */
 
 button{
 border:0;
@@ -232,33 +175,19 @@ cursor:pointer;
 transition:.3s ease;
 }
 
-button:disabled{
-opacity:.6;
-cursor:wait;
-}
+button:disabled{opacity:.6;cursor:wait;}
 
 .primary{
 width:100%;
 margin-top:22px;
 color:white;
-
-background:linear-gradient(
-135deg,
-#398dff,
-#1760c5,
-#6846c9
-);
-
-box-shadow:
-0 8px 25px rgba(47,128,237,.25),
-inset 0 1px 1px rgba(255,255,255,.25);
+background:linear-gradient(135deg,#398dff,#1760c5,#6846c9);
+box-shadow:0 8px 25px rgba(47,128,237,.25),inset 0 1px 1px rgba(255,255,255,.25);
 }
 
 .primary:hover{
 transform:translateY(-3px);
-box-shadow:
-0 12px 32px rgba(47,128,237,.4),
-0 0 20px rgba(110,75,220,.2);
+box-shadow:0 12px 32px rgba(47,128,237,.4),0 0 20px rgba(110,75,220,.2);
 }
 
 .logout{
@@ -272,11 +201,7 @@ background:linear-gradient(135deg,#d34165,#9d3261);
 transform:translateY(-2px);
 }
 
-.hidden{
-display:none!important;
-}
-
-/* TOP BAR */
+.hidden{display:none!important;}
 
 .topbar{
 display:flex;
@@ -286,11 +211,7 @@ gap:12px;
 margin-bottom:22px;
 }
 
-.topbar h1{
-margin:0;
-}
-
-/* DASHBOARD SECTIONS */
+.topbar h1{margin:0;}
 
 .section{
 margin-top:25px;
@@ -305,32 +226,21 @@ gap:12px;
 margin-top:12px;
 }
 
-/* GLASS REASON BOXES */
-
 .reason{
 display:flex;
 align-items:center;
 gap:9px;
 padding:13px;
-
 border:1px solid rgba(190,210,255,.16);
 border-radius:12px;
-
 background:
-linear-gradient(
-135deg,
-rgba(255,255,255,.075),
-rgba(255,255,255,.015)
-),
+linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.015)),
 rgba(5,18,39,.42);
-
 color:#e7eff9;
 font-size:14px;
 margin:0;
-
 backdrop-filter:blur(12px);
 -webkit-backdrop-filter:blur(12px);
-
 transition:.25s ease;
 }
 
@@ -349,16 +259,12 @@ accent-color:var(--blue);
 cursor:pointer;
 }
 
-/* NOTE */
-
 .note{
 color:var(--muted);
 font-size:13px;
 line-height:1.5;
 margin-top:12px;
 }
-
-/* STATUS */
 
 #status,#loginStatus{
 margin-top:16px;
@@ -367,161 +273,78 @@ line-height:1.5;
 white-space:pre-wrap;
 }
 
-#status{
-color:#8fc2ff;
-}
-
-#loginStatus{
-color:#ff9a9a;
-}
-
-/* RESPONSIVE */
+#status{color:#8fc2ff;}
+#loginStatus{color:#ff9a9a;}
 
 @media(max-width:480px){
-
-.card{
-padding:21px;
-border-radius:21px;
+.card{padding:21px;border-radius:21px;}
+.reason-list{grid-template-columns:1fr;}
+.topbar{align-items:flex-start;}
+.topbar h1{font-size:22px;}
+.logout{padding:11px;}
+.container{margin:15px auto;}
 }
-
-.reason-list{
-grid-template-columns:1fr;
-}
-
-.topbar{
-align-items:flex-start;
-}
-
-.topbar h1{
-font-size:22px;
-}
-
-.logout{
-padding:11px;
-}
-
-.container{
-margin:15px auto;
-}
-
-}
-
-/* REDUCED MOTION */
 
 @media(prefers-reduced-motion:reduce){
-body::before,
-body::after{
-animation:none;
-}
-.card,button,.reason{
-transition:none;
-}
+body::before,body::after{animation:none;}
+.card,button,.reason{transition:none;}
 }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
-<!-- LOGIN CARD -->
-
 <div class="card" id="loginCard">
-
 <h1>🚘 DriverContact</h1>
-
 <p class="subtitle">Driver Login</p>
 
 <form id="loginForm">
-
 <label>Email Address</label>
-
-<input
-type="email"
-id="loginEmail"
-required
-placeholder="Enter your email">
+<input type="email" id="loginEmail" required placeholder="Enter your email">
 
 <label>Password</label>
+<input type="password" id="loginPassword" required placeholder="Enter your password">
 
-<input
-type="password"
-id="loginPassword"
-required
-placeholder="Enter your password">
-
-<button
-class="primary"
-type="submit"
-id="loginButton">
-Login
-</button>
-
+<button class="primary" type="submit" id="loginButton">Login</button>
 </form>
 
 <div id="loginStatus"></div>
-
 </div>
-
-<!-- DRIVER DASHBOARD -->
 
 <div class="card hidden" id="dashboardCard">
 
 <div class="topbar">
-
 <div>
-
 <h1>Driver Dashboard</h1>
-
 <div class="subtitle" style="margin:7px 0 0">
 Manage your contact details
 </div>
-
 </div>
-
-<button class="logout" id="logoutButton">
-Logout
-</button>
-
+<button class="logout" id="logoutButton">Logout</button>
 </div>
-
-<!-- PERSONAL DETAILS -->
 
 <div class="section">
-
 <h2>Personal Details</h2>
 
 <label>Full Name</label>
+<input id="fullName" type="text" placeholder="Your full name">
 
-<input
-id="fullName"
-type="text"
-placeholder="Your full name">
+<label>Vehicle Number</label>
+<input id="vehicleNumber" type="text" placeholder="Example: ABC-1234" autocomplete="off">
 
 <label>Phone Number</label>
-
-<input
-id="phone"
-type="tel"
-placeholder="Your phone number">
+<input id="phone" type="tel" placeholder="Your phone number">
 
 <label>WhatsApp Number</label>
-
-<input
-id="whatsapp"
-type="tel"
-placeholder="Your WhatsApp number">
+<input id="whatsapp" type="tel" placeholder="Your WhatsApp number">
 
 <p class="note">
 These details will be used by passengers who scan your QR Code.
 </p>
-
 </div>
 
-<!-- CONTACT REASONS -->
-
 <div class="section">
-
 <h2>Contact Reasons</h2>
 
 <p class="note">
@@ -531,58 +354,25 @@ Passengers can also use Other to type their own message.
 </p>
 
 <div class="reason-list" id="fixedReasons">
-
-<label class="reason">
-<input type="checkbox" value="Traffic">
-Traffic
-</label>
-
-<label class="reason">
-<input type="checkbox" value="Accident">
-Accident
-</label>
-
-<label class="reason">
-<input type="checkbox" value="Parking">
-Parking
-</label>
-
-<label class="reason">
-<input type="checkbox" value="Vehicle Blocking">
-Vehicle Blocking
-</label>
-
-<label class="reason">
-<input type="checkbox" value="Lights On">
-Lights On
-</label>
-
+<label class="reason"><input type="checkbox" value="Traffic">Traffic</label>
+<label class="reason"><input type="checkbox" value="Accident">Accident</label>
+<label class="reason"><input type="checkbox" value="Parking">Parking</label>
+<label class="reason"><input type="checkbox" value="Vehicle Blocking">Vehicle Blocking</label>
+<label class="reason"><input type="checkbox" value="Lights On">Lights On</label>
 </div>
 
-<button
-class="primary"
-id="saveButton"
-type="button">
-Save Changes
-</button>
-
+<button class="primary" id="saveButton" type="button">Save Changes</button>
 <div id="status"></div>
-
 </div>
 
 </div>
 </div>
 
 <script>
-
 const SUPABASE_URL="https://yzkkpqaaimwuekblkacl.supabase.co";
-
 const SUPABASE_KEY="sb_publishable_qFStiR5FZb0PgKTkmhYSFA_BBS4z_UX";
 
-const supabaseClient=supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
+const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const FIXED_REASONS=[
 "Traffic",
@@ -595,20 +385,13 @@ const FIXED_REASONS=[
 let currentUser=null;
 
 const loginCard=document.getElementById("loginCard");
-
 const dashboardCard=document.getElementById("dashboardCard");
 
 function showStatus(message,success=false){
-
 const el=document.getElementById("status");
-
 el.style.color=success?"#69e6a0":"#ff9a9a";
-
 el.textContent=message;
-
 }
-
-// LOAD DRIVER DASHBOARD
 
 async function loadDashboard(user){
 
@@ -621,241 +404,146 @@ const {data:profile,error:profileError}=await supabaseClient
 .maybeSingle();
 
 if(profileError){
-
-throw new Error(
-"Could not verify account: "+profileError.message
-);
-
+throw new Error("Could not verify account: "+profileError.message);
 }
 
 if(!profile||profile.role!=="driver"){
-
 await supabaseClient.auth.signOut();
-
 throw new Error("Driver account required.");
-
 }
 
 const {data,error}=await supabaseClient
 .from("driver_details")
-.select("full_name,phone,whatsapp_number,contact_reasons")
+.select("full_name,vehicle_number,phone,whatsapp_number,contact_reasons")
 .eq("user_id",user.id)
 .maybeSingle();
 
 if(error){
-
-throw new Error(
-"Could not load driver details: "+error.message
-);
-
+throw new Error("Could not load driver details: "+error.message);
 }
 
 if(!data){
-
 throw new Error("Driver details not found.");
-
 }
 
-// PERSONAL DETAILS
-
-document.getElementById("fullName").value=
-data.full_name||"";
-
-document.getElementById("phone").value=
-data.phone||"";
-
-document.getElementById("whatsapp").value=
-data.whatsapp_number||"";
+document.getElementById("fullName").value=data.full_name||"";
+document.getElementById("vehicleNumber").value=data.vehicle_number||"";
+document.getElementById("phone").value=data.phone||"";
+document.getElementById("whatsapp").value=data.whatsapp_number||"";
 
 let selected=[];
 
 if(Array.isArray(data.contact_reasons)){
-
-selected=data.contact_reasons.filter(
-x=>FIXED_REASONS.includes(x)
-);
-
-}else if(
-data.contact_reasons&&
-typeof data.contact_reasons==="object"
-){
-
+selected=data.contact_reasons.filter(x=>FIXED_REASONS.includes(x));
+}else if(data.contact_reasons&&typeof data.contact_reasons==="object"){
 selected=Array.isArray(data.contact_reasons.selected)
-?data.contact_reasons.selected.filter(
-x=>FIXED_REASONS.includes(x)
-)
+?data.contact_reasons.selected.filter(x=>FIXED_REASONS.includes(x))
 :[];
-
 }
 
-document.querySelectorAll(
-"#fixedReasons input"
-).forEach(box=>{
-
+document.querySelectorAll("#fixedReasons input").forEach(box=>{
 box.checked=selected.includes(box.value);
-
 });
 
 loginCard.classList.add("hidden");
-
 dashboardCard.classList.remove("hidden");
-
 }
 
-// LOGIN
-
-document.getElementById("loginForm").addEventListener(
-"submit",
-async event=>{
+document.getElementById("loginForm").addEventListener("submit",async event=>{
 
 event.preventDefault();
 
 const button=document.getElementById("loginButton");
-
 const status=document.getElementById("loginStatus");
 
 button.disabled=true;
-
 button.textContent="Logging in...";
-
 status.textContent="";
 
 try{
+const email=document.getElementById("loginEmail").value.trim();
+const password=document.getElementById("loginPassword").value;
 
-const email=document
-.getElementById("loginEmail")
-.value.trim();
-
-const password=document
-.getElementById("loginPassword")
-.value;
-
-const {data,error}=await supabaseClient.auth.signInWithPassword({
-email,
-password
-});
+const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
 
 if(error)throw error;
 
 await loadDashboard(data.user);
 
 }catch(error){
-
 status.textContent=error.message;
-
 status.style.color="#ff9a9a";
-
 }finally{
-
 button.disabled=false;
-
 button.textContent="Login";
-
 }
 
 });
 
-// SAVE CHANGES
-
-document.getElementById("saveButton").addEventListener(
-"click",
-async()=>{
+document.getElementById("saveButton").addEventListener("click",async()=>{
 
 if(!currentUser)return;
 
 const button=document.getElementById("saveButton");
 
 button.disabled=true;
-
 button.textContent="Saving...";
 
 try{
 
-const fullName=document
-.getElementById("fullName")
-.value.trim();
-
-const phone=document
-.getElementById("phone")
-.value.trim();
-
-const whatsapp=document
-.getElementById("whatsapp")
-.value.trim();
+const fullName=document.getElementById("fullName").value.trim();
+const vehicleNumber=document.getElementById("vehicleNumber").value.trim().toUpperCase();
+const phone=document.getElementById("phone").value.trim();
+const whatsapp=document.getElementById("whatsapp").value.trim();
 
 if(!fullName||!phone){
-
-throw new Error(
-"Name and phone number are required."
-);
-
+throw new Error("Name and phone number are required.");
 }
 
 const selected=Array.from(
-document.querySelectorAll(
-"#fixedReasons input:checked"
-)
+document.querySelectorAll("#fixedReasons input:checked")
 ).map(box=>box.value);
 
 const {error}=await supabaseClient
 .from("driver_details")
 .update({
-
 full_name:fullName,
-
+vehicle_number:vehicleNumber,
 phone:phone,
-
 whatsapp_number:whatsapp||phone,
-
 contact_reasons:selected,
-
 updated_at:new Date().toISOString()
-
 })
 .eq("user_id",currentUser.id);
 
 if(error)throw error;
 
-showStatus(
-"Your details have been saved successfully!",
-true
-);
+document.getElementById("vehicleNumber").value=vehicleNumber;
+
+showStatus("Your details have been saved successfully!",true);
 
 }catch(error){
-
 showStatus(error.message);
-
 }finally{
-
 button.disabled=false;
-
 button.textContent="Save Changes";
-
 }
 
 });
 
-// LOGOUT
-
-document.getElementById("logoutButton").addEventListener(
-"click",
-async()=>{
+document.getElementById("logoutButton").addEventListener("click",async()=>{
 
 await supabaseClient.auth.signOut();
 
 currentUser=null;
 
 dashboardCard.classList.add("hidden");
-
 loginCard.classList.remove("hidden");
 
 document.getElementById("loginPassword").value="";
-
 document.getElementById("loginStatus").textContent="";
 
 });
-
-// RESTORE SESSION
 
 (async function restoreSession(){
 
@@ -864,26 +552,16 @@ const {data,error}=await supabaseClient.auth.getSession();
 if(error)return;
 
 if(data.session?.user){
-
 try{
-
 await loadDashboard(data.session.user);
-
 }catch(error){
-
 const status=document.getElementById("loginStatus");
-
 status.textContent=error.message;
-
 status.style.color="#ff9a9a";
-
 }
-
 }
 
 })();
-
 </script>
-
 </body>
 </html>
