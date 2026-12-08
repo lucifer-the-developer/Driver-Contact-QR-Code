@@ -12,194 +12,90 @@
 <style>
 :root{
 --bg:#030712;
+--card:#10243d;
+--text:#f8fafc;
+--muted:#94a3b8;
 --blue:#2f80ed;
---text:#f4f7fb;
---muted:#a9b8ca;
 }
 
-*{box-sizing:border-box}
+*{
+box-sizing:border-box;
+}
 
 body{
 margin:0;
 min-height:100vh;
-padding:25px 15px;
+padding:25px 16px;
+display:flex;
+align-items:center;
+justify-content:center;
 font-family:Arial,sans-serif;
 color:var(--text);
-background:#030712;
-position:relative;
-isolation:isolate;
-overflow-x:hidden;
-}
-
-/* ANIMATED BACKGROUND */
-
-body::before,
-body::after{
-content:"";
-position:fixed;
-inset:-50%;
-z-index:-1;
-pointer-events:none;
-border-radius:50%;
-filter:blur(70px);
-will-change:transform;
-}
-
-body::before{
 background:
-radial-gradient(ellipse at 20% 25%,rgba(36,77,204,.65),transparent 38%),
-radial-gradient(ellipse at 75% 20%,rgba(113,54,184,.65),transparent 38%),
-radial-gradient(ellipse at 50% 75%,rgba(8,127,134,.55),transparent 40%),
-radial-gradient(ellipse at 85% 80%,rgba(192,68,145,.35),transparent 35%);
-animation:colourFlow 28s ease-in-out infinite alternate;
+radial-gradient(circle at 10% 20%,#123b68 0,transparent 35%),
+radial-gradient(circle at 90% 80%,#24205c 0,transparent 35%),
+linear-gradient(135deg,#030712,#071426,#101b35);
 }
-
-body::after{
-background:
-radial-gradient(ellipse at 15% 80%,rgba(19,75,150,.45),transparent 38%),
-radial-gradient(ellipse at 80% 50%,rgba(75,35,150,.4),transparent 40%),
-radial-gradient(ellipse at 45% 20%,rgba(0,160,170,.3),transparent 38%);
-animation:colourFlowReverse 35s ease-in-out infinite alternate;
-}
-
-@keyframes colourFlow{
-0%{transform:translate(-5%,-3%) rotate(0deg) scale(1)}
-35%{transform:translate(5%,4%) rotate(8deg) scale(1.08)}
-70%{transform:translate(-2%,7%) rotate(-5deg) scale(1.12)}
-100%{transform:translate(6%,-4%) rotate(10deg) scale(1.05)}
-}
-
-@keyframes colourFlowReverse{
-0%{transform:translate(5%,4%) rotate(0deg) scale(1.08)}
-40%{transform:translate(-6%,-3%) rotate(-10deg) scale(1)}
-75%{transform:translate(3%,-6%) rotate(7deg) scale(1.12)}
-100%{transform:translate(-4%,5%) rotate(-5deg) scale(1.04)}
-}
-
-/* MAIN CONTAINER */
 
 .container{
-max-width:460px;
-margin:35px auto;
+width:100%;
+max-width:430px;
 }
-
-/* GLASS CARD */
 
 .card{
-position:relative;
-isolation:isolate;
-overflow:hidden;
-
-background:
-linear-gradient(
-135deg,
-rgba(255,255,255,.105),
-rgba(255,255,255,.025) 45%,
-rgba(47,128,237,.075)
-),
-rgba(5,16,36,.48);
-
-border:1px solid rgba(190,210,255,.23);
+background:rgba(16,36,61,.88);
+border:1px solid rgba(255,255,255,.12);
 border-radius:25px;
-padding:28px;
-
-backdrop-filter:blur(28px) saturate(160%);
--webkit-backdrop-filter:blur(28px) saturate(160%);
-
-box-shadow:
-0 25px 70px rgba(0,0,0,.48),
-0 0 35px rgba(47,128,237,.13),
-inset 0 1px 1px rgba(255,255,255,.2),
-inset 0 -1px 1px rgba(255,255,255,.04);
-
-transition:border-color .35s ease,box-shadow .35s ease;
-}
-
-.card::before{
-content:"";
-position:absolute;
-inset:0;
-border-radius:inherit;
-pointer-events:none;
-z-index:-1;
-
-background:
-radial-gradient(ellipse at 10% 0%,rgba(255,255,255,.16),transparent 45%),
-linear-gradient(120deg,rgba(47,128,237,.07),transparent 40%,rgba(175,80,220,.06));
-}
-
-.card:hover{
-border-color:rgba(125,170,255,.38);
-box-shadow:
-0 28px 75px rgba(0,0,0,.5),
-0 0 42px rgba(47,128,237,.18),
-inset 0 1px 1px rgba(255,255,255,.24);
-}
-
-/* HEADER */
-
-.header{
+padding:30px 23px;
 text-align:center;
-margin-bottom:25px;
+box-shadow:0 20px 60px rgba(0,0,0,.4);
+backdrop-filter:blur(18px);
 }
 
 .logo{
-font-size:42px;
-margin-bottom:10px;
+font-size:38px;
+margin-bottom:12px;
 }
 
 h1{
-font-size:27px;
-margin:0 0 10px;
-}
-
-.subtitle{
-color:var(--muted);
-font-size:14px;
-line-height:1.5;
+font-size:25px;
+margin:0;
+font-weight:800;
 }
 
 .driver-name{
 font-size:21px;
-font-weight:bold;
-margin-top:12px;
-color:#7eb8ff;
-text-shadow:0 0 18px rgba(47,128,237,.3);
+font-weight:700;
+margin-top:22px;
+color:#ffffff;
 }
-
-/* SRI LANKAN STYLE NUMBER PLATE */
 
 .vehicle-number{
 display:flex;
 align-items:center;
 justify-content:center;
 gap:12px;
-
 width:fit-content;
 min-width:245px;
 max-width:100%;
 margin:18px auto 5px;
 padding:9px 15px;
-
 background:linear-gradient(
 180deg,
-#ffffff 0%,
-#f4f4f0 50%,
-#e4e4df 100%
+#fff36a 0%,
+#ffdf00 50%,
+#f5c900 100%
 );
-
 border:3px solid #252525;
 border-radius:5px;
-
 color:#111111;
 font-family:Arial,sans-serif;
 font-size:25px;
 font-weight:900;
 letter-spacing:2px;
-
 box-shadow:
 0 5px 15px rgba(0,0,0,.35),
-inset 0 1px 2px rgba(255,255,255,.9);
+inset 0 1px 2px rgba(255,255,255,.65);
 }
 
 .vehicle-icon{
@@ -210,143 +106,118 @@ font-size:25px;
 white-space:nowrap;
 }
 
-/* CONTACT ICONS */
-
-.communication-animation{
+.contact-options{
 display:flex;
 justify-content:center;
-align-items:center;
 gap:25px;
-margin:30px auto 20px;
+margin:30px 0 25px;
 }
 
-.animation-item{
-position:relative;
-width:76px;
-height:76px;
+.contact-option{
 display:flex;
-justify-content:center;
+flex-direction:column;
 align-items:center;
-border-radius:50%;
-
-border:1px solid rgba(190,210,255,.25);
-
-background:
-linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.025)),
-rgba(10,30,60,.35);
-
-backdrop-filter:blur(16px);
--webkit-backdrop-filter:blur(16px);
-
-cursor:pointer;
+gap:9px;
 text-decoration:none;
--webkit-tap-highlight-color:transparent;
-transition:transform .25s ease,box-shadow .25s ease;
-outline:none;
-
-box-shadow:
-0 10px 25px rgba(0,0,0,.22),
-inset 0 1px 1px rgba(255,255,255,.2);
+color:#ffffff;
+font-size:13px;
+font-weight:600;
 }
 
-.animation-item:hover{
-transform:scale(1.1) translateY(-3px);
-}
-
-.animation-item:active{
-transform:scale(.88);
-}
-
-.animation-item.calling{
-border-color:rgba(75,155,255,.4);
-box-shadow:0 0 25px rgba(47,128,237,.25);
-}
-
-.animation-item.messaging{
-border-color:rgba(105,145,255,.4);
-box-shadow:0 0 25px rgba(95,110,255,.2);
-}
-
-.animation-item.whatsapp-icon{
-border-color:rgba(22,200,125,.4);
-background:
-linear-gradient(135deg,rgba(22,200,125,.25),rgba(22,200,125,.04)),
-rgba(5,45,35,.4);
-box-shadow:0 0 25px rgba(22,167,101,.25);
-}
-
-.phone-animation{
-font-size:35px;
-animation:phoneRing 1.5s infinite ease-in-out;
-}
-
-.message-animation{
-font-size:34px;
-animation:messageFloat 2s infinite ease-in-out;
-}
-
-.whatsapp-animation{
-width:40px;
-height:40px;
-display:block;
-animation:messageFloat 2s infinite ease-in-out;
-}
-
-.message-dot{
-position:absolute;
-width:10px;
-height:10px;
+.contact-icon{
+width:65px;
+height:65px;
 border-radius:50%;
-background:#16a765;
-top:5px;
-right:5px;
-animation:dotPulse 1s infinite;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:28px;
+box-shadow:0 7px 20px rgba(0,0,0,.3);
+transition:.2s;
 }
 
-.animation-caption{
-text-align:center;
-color:#a9b8ca;
-font-size:12px;
-margin-top:15px;
-margin-bottom:25px;
-letter-spacing:.5px;
+.contact-option:active .contact-icon{
+transform:scale(.92);
 }
 
-/* REASON SECTION */
+.call-icon{
+background:linear-gradient(135deg,#16a34a,#047857);
+}
+
+.sms-icon{
+background:linear-gradient(135deg,#2f80ed,#1d4ed8);
+}
+
+.whatsapp-icon{
+background:linear-gradient(135deg,#25d366,#128c7e);
+}
 
 .section-title{
-margin:25px 0 8px;
-font-size:18px;
+font-size:15px;
+font-weight:700;
+margin:20px 0 14px;
+color:#dbeafe;
+}
+
+.reason-list{
+display:flex;
+flex-direction:column;
+gap:10px;
 }
 
 .reason-button{
 width:100%;
-display:block;
-text-align:left;
-margin-top:10px;
-padding:15px;
-color:white;
-
-background:
-linear-gradient(135deg,rgba(255,255,255,.085),rgba(255,255,255,.02)),
-rgba(5,18,39,.4);
-
-border:1px solid rgba(190,210,255,.17);
+padding:14px;
 border-radius:12px;
-font-size:15px;
+border:1px solid rgba(255,255,255,.12);
+background:rgba(255,255,255,.06);
+color:#ffffff;
+font-size:14px;
+font-weight:600;
+text-align:left;
 cursor:pointer;
-
-backdrop-filter:blur(12px);
--webkit-backdrop-filter:blur(12px);
-
-transition:.25s ease;
+transition:.2s;
 }
 
-.reason-button:hover{
-border-color:rgba(90,160,255,.6);
-background:rgba(30,75,125,.4);
-transform:translateY(-2px);
-box-shadow:0 5px 20px rgba(47,128,237,.13);
+.reason-button:hover,
+.reason-button.selected{
+background:rgba(47,128,237,.25);
+border-color:#2f80ed;
+}
+
+.custom-message{
+width:100%;
+min-height:90px;
+resize:vertical;
+padding:13px;
+border-radius:12px;
+border:1px solid rgba(255,255,255,.15);
+background:rgba(0,0,0,.2);
+color:#ffffff;
+font-size:14px;
+outline:none;
+margin-top:12px;
+}
+
+.custom-message::placeholder{
+color:#94a3b8;
+}
+
+.send-button{
+width:100%;
+padding:15px;
+border:0;
+border-radius:12px;
+background:linear-gradient(135deg,#2f80ed,#1d4ed8);
+color:white;
+font-size:15px;
+font-weight:700;
+cursor:pointer;
+margin-top:15px;
+}
+
+.send-button:active{
+transform:scale(.98);
 }
 
 .hidden{
@@ -354,178 +225,18 @@ display:none!important;
 }
 
 .status{
-text-align:center;
-color:#ffaaaa;
-padding:15px 0;
-line-height:1.5;
+margin-top:15px;
+font-size:13px;
+color:#fca5a5;
 }
 
 .footer{
 text-align:center;
-color:#8195ad;
-font-size:12px;
-margin-top:25px;
+margin-top:22px;
+font-size:11px;
+color:#64748b;
 }
 
-.back-button{
-display:block;
-width:100%;
-padding:12px;
-margin-top:15px;
-
-border:1px solid rgba(190,210,255,.2);
-
-background:rgba(255,255,255,.045);
-color:white;
-border-radius:10px;
-cursor:pointer;
-
-backdrop-filter:blur(10px);
--webkit-backdrop-filter:blur(10px);
-
-transition:.25s ease;
-}
-
-.back-button:hover{
-background:rgba(47,128,237,.15);
-border-color:rgba(90,160,255,.5);
-}
-
-/* CUSTOM MESSAGE */
-
-.custom-box{
-margin-top:16px;
-padding:16px;
-
-background:
-linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),
-rgba(5,18,39,.4);
-
-border:1px solid rgba(190,210,255,.17);
-border-radius:13px;
-
-backdrop-filter:blur(14px);
--webkit-backdrop-filter:blur(14px);
-}
-
-.custom-box label{
-display:block;
-margin-bottom:10px;
-font-size:14px;
-color:#dce8f6;
-}
-
-textarea{
-width:100%;
-min-height:120px;
-resize:vertical;
-padding:14px;
-
-border-radius:11px;
-border:1px solid rgba(190,210,255,.2);
-
-background:rgba(3,12,29,.45);
-color:white;
-font-family:Arial,sans-serif;
-font-size:15px;
-line-height:1.5;
-outline:none;
-
-backdrop-filter:blur(10px);
--webkit-backdrop-filter:blur(10px);
-
-transition:.25s ease;
-}
-
-textarea::placeholder{
-color:rgba(210,225,245,.45);
-}
-
-textarea:focus{
-border-color:rgba(80,155,255,.8);
-box-shadow:0 0 20px rgba(47,128,237,.15);
-}
-
-/* SEND BUTTON */
-
-.send-button{
-width:100%;
-margin-top:13px;
-padding:15px;
-border:0;
-border-radius:11px;
-
-background:linear-gradient(135deg,#398dff,#1760c5,#6846c9);
-
-color:white;
-font-size:15px;
-font-weight:bold;
-cursor:pointer;
-
-box-shadow:
-0 8px 25px rgba(47,128,237,.25),
-inset 0 1px 1px rgba(255,255,255,.25);
-
-transition:.25s ease;
-}
-
-.send-button:hover{
-transform:translateY(-2px);
-box-shadow:0 12px 30px rgba(47,128,237,.4);
-}
-
-/* ICON ANIMATIONS */
-
-@keyframes phoneRing{
-0%,100%{transform:rotate(0)}
-10%,30%,50%{transform:rotate(-12deg)}
-20%,40%,60%{transform:rotate(12deg)}
-70%{transform:rotate(0)}
-}
-
-@keyframes messageFloat{
-0%,100%{transform:translateY(0)}
-50%{transform:translateY(-7px)}
-}
-
-@keyframes dotPulse{
-0%,100%{transform:scale(1);opacity:1}
-50%{transform:scale(1.5);opacity:.5}
-}
-
-/* REDUCED MOTION */
-
-@media(prefers-reduced-motion:reduce){
-body::before,
-body::after,
-.phone-animation,
-.message-animation,
-.whatsapp-animation,
-.message-dot{
-animation:none;
-}
-
-.card,
-button,
-.animation-item{
-transition:none;
-}
-}
-
-/* MOBILE RESPONSIVE */
-
-@media(max-width:480px){
-.card{padding:23px}
-.container{margin:15px auto}
-.communication-animation{gap:20px}
-.animation-item{width:72px;height:72px}
-
-.vehicle-number{
-min-width:220px;
-font-size:22px;
-padding:9px 12px;
-}
-}
 </style>
 </head>
 
@@ -534,212 +245,130 @@ padding:9px 12px;
 <div class="container">
 <div class="card">
 
-<div class="header">
-
 <div class="logo">🚘</div>
 
 <h1>Driver Contact</h1>
 
-<div class="subtitle">
-Contact the vehicle driver
-</div>
-
-<div class="driver-name" id="driverName">
-Loading...
-</div>
-
-<!-- VEHICLE NUMBER PLATE -->
+<div class="driver-name" id="driverName">Loading...</div>
 
 <div class="vehicle-number hidden" id="vehicleNumber">
-
 <span class="vehicle-icon">🇱🇰</span>
-
 <span class="vehicle-number-text" id="vehicleNumberText"></span>
-
 </div>
 
-<!-- CONTACT ICONS -->
+<div class="contact-options">
 
-<div class="communication-animation">
-
-<!-- CALL -->
-
-<a
-class="animation-item calling"
-id="callButton"
-href="#"
-aria-label="Call Driver">
-
-<span class="phone-animation">📞</span>
-
+<a class="contact-option" id="callButton" href="#">
+<div class="contact-icon call-icon">📞</div>
+<span>Call</span>
 </a>
 
-<!-- SMS MESSAGE -->
+<a class="contact-option" href="#" id="smsButton">
+<div class="contact-icon sms-icon">💬</div>
+<span>Message</span>
+</a>
 
-<button
-class="animation-item messaging"
-id="messageButton"
-type="button"
-aria-label="Message">
-
-<span class="message-animation">💬</span>
-
-</button>
-
-<!-- WHATSAPP -->
-
-<button
-class="animation-item whatsapp-icon"
-id="whatsappButton"
-type="button"
-aria-label="WhatsApp">
-
-<img
-class="whatsapp-animation"
-src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg"
-alt="WhatsApp">
-
-<span class="message-dot"></span>
-
-</button>
+<a class="contact-option" href="#" id="whatsappButton">
+<div class="contact-icon whatsapp-icon">🟢</div>
+<span>WhatsApp</span>
+</a>
 
 </div>
-
-<div class="animation-caption">
-Choose your contact method
-</div>
-
-</div>
-
-<!-- REASON SECTION -->
 
 <div id="reasonSection" class="hidden">
 
-<h2 class="section-title">
+<div class="section-title">
 Select Contact Reason
-</h2>
+</div>
 
-<p class="subtitle">
-Select a reason to prepare your message.
-</p>
+<div class="reason-list" id="reasonList"></div>
 
-<div id="reasonList"></div>
-
-<div id="customMessageBox" class="custom-box hidden">
-
-<label for="customMessage">
-Type your message
-</label>
-
+<div id="customMessageSection" class="hidden">
 <textarea
 id="customMessage"
-maxlength="1000"
-placeholder="Type your message here..."></textarea>
+class="custom-message"
+placeholder="Type your message here..."
+></textarea>
+</div>
 
-<button
-class="send-button"
-id="customSendButton">
+<button class="send-button" onclick="sendMessage()">
 Continue
 </button>
 
 </div>
 
-<button
-class="back-button"
-id="backButton">
-← Back to Contact Options
-</button>
+<div class="status" id="status"></div>
 
 </div>
-
-<div id="status" class="status"></div>
 
 <div class="footer">
-DriverContact
+Driver Contact QR System
 </div>
 
-</div>
 </div>
 
 <script>
+const SUPABASE_URL =
+"https://yzkkpqaaimwuekblkacl.supabase.co";
 
-const SUPABASE_URL="https://yzkkpqaaimwuekblkacl.supabase.co";
+const SUPABASE_KEY =
+"sb_publishable_qFStiR5FZb0PgKTkmhYSFA_BBS4z_UX";
 
-const SUPABASE_KEY="sb_publishable_qFStiR5FZb0PgKTkmhYSFA_BBS4z_UX";
-
-const supabaseClient=supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-
-const FIXED_MESSAGES={
-
-"Traffic":"Hello, your vehicle is causing traffic. Could you please check?",
-
-"Accident":"Hello, there seems to be an accident involving your vehicle. Please check.",
-
-"Parking":"Hello, your vehicle appears to be parked in a restricted area. Could you please check?",
-
-"Vehicle Blocking":"Hello, your vehicle is blocking the way. Please move it.",
-
-"Lights On":"Hello, your vehicle lights are still on. Please check."
-
-};
+const supabaseClient =
+supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let driver=null;
 let selectedMethod=null;
+let selectedReason=null;
 
-const params=new URLSearchParams(location.search);
-const driverId=params.get("id");
+const fixedMessages={
+"Traffic":
+"Hello, your vehicle is causing traffic. Could you please check?",
 
-const reasonSection=document.getElementById("reasonSection");
-const statusBox=document.getElementById("status");
-const customBox=document.getElementById("customMessageBox");
-const customInput=document.getElementById("customMessage");
+"Accident":
+"Hello, there seems to be an accident involving your vehicle. Please check.",
 
-// NORMALIZE WHATSAPP NUMBER
+"Parking":
+"Hello, your vehicle appears to be parked in a restricted area. Could you please check?",
 
-function normalizeWhatsApp(number){
+"Vehicle Blocking":
+"Hello, your vehicle is blocking the way. Please move it.",
 
-let value=String(number||"").replace(/\D/g,"");
+"Lights On":
+"Hello, your vehicle lights are still on. Please check."
+};
 
-if(value.startsWith("0")){
-value="94"+value.substring(1);
+function getDriverId(){
+const params=new URLSearchParams(window.location.search);
+return params.get("id");
 }
-
-return value;
-
-}
-
-function showError(message){
-statusBox.textContent=message;
-}
-
-// LOAD DRIVER DETAILS
 
 async function loadDriver(){
 
+const driverId=getDriverId();
+
 if(!driverId){
-
-showError("Invalid QR Code. Driver ID is missing.");
-
-document.getElementById("driverName").textContent="Driver not found";
-
+document.getElementById("driverName").textContent=
+"Driver Not Found";
 return;
-
 }
-
-try{
 
 const {data,error}=await supabaseClient.rpc(
 "get_driver_contact",
 {p_user_id:driverId}
 );
 
-if(error)throw error;
+if(error){
+console.error(error);
+document.getElementById("driverName").textContent=
+"Unable to load driver details";
+return;
+}
 
-if(!data||data.length===0){
-throw new Error("Driver details could not be found.");
+if(!data || data.length===0){
+document.getElementById("driverName").textContent=
+"Driver Not Found";
+return;
 }
 
 driver=data[0];
@@ -747,131 +376,141 @@ driver=data[0];
 document.getElementById("driverName").textContent=
 driver.full_name||"Driver";
 
-// DISPLAY VEHICLE NUMBER
-
 const vehicleNumber=String(driver.vehicle_number||"").trim();
 
 if(vehicleNumber){
-
 document.getElementById("vehicleNumberText").textContent=
 vehicleNumber;
 
 document.getElementById("vehicleNumber").classList.remove("hidden");
-
 }else{
-
 document.getElementById("vehicleNumber").classList.add("hidden");
-
 }
 
 document.getElementById("callButton").href=
 driver.phone?"tel:"+driver.phone:"#";
 
-statusBox.textContent="";
+document.getElementById("smsButton").onclick=function(e){
+e.preventDefault();
+openReasonSection("sms");
+};
 
-}catch(error){
-
-console.error(error);
-
-document.getElementById("driverName").textContent="Driver not found";
-
-showError("Unable to load driver details. Please try again.");
-
-}
+document.getElementById("whatsappButton").onclick=function(e){
+e.preventDefault();
+openReasonSection("whatsapp");
+};
 
 }
-
-// GET AVAILABLE REASONS
 
 function getAvailableReasons(){
 
-const saved=driver.contact_reasons;
+let reasons=driver.contact_reasons;
 
-let selected=[];
-
-if(Array.isArray(saved)){
-selected=saved;
-}else if(saved&&typeof saved==="object"&&Array.isArray(saved.selected)){
-selected=saved.selected;
+if(!reasons){
+return ["Traffic","Accident","Parking","Vehicle Blocking","Lights On","Other"];
 }
 
-const reasons=[];
-
-selected.forEach(reason=>{
-
-if(FIXED_MESSAGES[reason]){
-
-reasons.push({
-reason:reason,
-message:FIXED_MESSAGES[reason]
-});
-
+if(typeof reasons==="string"){
+try{
+reasons=JSON.parse(reasons);
+}catch(e){
+return ["Traffic","Accident","Parking","Vehicle Blocking","Lights On","Other"];
+}
 }
 
-});
-
-reasons.push({
-reason:"Other",
-message:null
-});
-
+if(Array.isArray(reasons)){
 return reasons;
-
 }
 
-// SHOW REASONS
+return ["Traffic","Accident","Parking","Vehicle Blocking","Lights On","Other"];
+}
 
-function showReasons(method){
+function openReasonSection(method){
 
 selectedMethod=method;
+selectedReason=null;
 
-reasonSection.classList.remove("hidden");
-
-customBox.classList.add("hidden");
-customInput.value="";
-statusBox.textContent="";
+document.getElementById("reasonSection").classList.remove("hidden");
+document.getElementById("status").textContent="";
+document.getElementById("customMessageSection").classList.add("hidden");
+document.getElementById("customMessage").value="";
 
 const list=document.getElementById("reasonList");
 list.innerHTML="";
 
-const reasons=getAvailableReasons();
-
-reasons.forEach(item=>{
+getAvailableReasons().forEach(reason=>{
 
 const button=document.createElement("button");
 
 button.className="reason-button";
-button.textContent="➜  "+item.reason;
+button.textContent=reason;
 
-button.addEventListener("click",()=>{
+button.onclick=function(){
 
-if(item.reason==="Other"){
+document.querySelectorAll(".reason-button").forEach(btn=>{
+btn.classList.remove("selected");
+});
 
-customBox.classList.remove("hidden");
-customInput.focus();
+button.classList.add("selected");
 
+selectedReason=reason;
+
+if(reason==="Other"){
+document.getElementById("customMessageSection")
+.classList.remove("hidden");
 }else{
-
-customBox.classList.add("hidden");
-sendMessage(item.message);
-
+document.getElementById("customMessageSection")
+.classList.add("hidden");
 }
 
-});
+};
 
 list.appendChild(button);
 
 });
 
+document.getElementById("reasonSection")
+.scrollIntoView({behavior:"smooth",block:"nearest"});
+
 }
 
-// SEND MESSAGE
+function normalizeWhatsApp(number){
 
-function sendMessage(message){
+let cleaned=String(number||"").replace(/\D/g,"");
 
-if(!message||!message.trim()){
-showError("Please enter a message.");
+if(cleaned.startsWith("0")){
+cleaned="94"+cleaned.substring(1);
+}
+
+return cleaned;
+
+}
+
+function sendMessage(){
+
+if(!selectedReason){
+document.getElementById("status").textContent=
+"Please select a contact reason.";
 return;
+}
+
+let message="";
+
+if(selectedReason==="Other"){
+
+message=document.getElementById("customMessage").value.trim();
+
+if(!message){
+document.getElementById("status").textContent=
+"Please type your message.";
+return;
+}
+
+}else{
+
+message=fixedMessages[selectedReason]||
+"Hello, please check your vehicle.";
+
 }
 
 if(selectedMethod==="whatsapp"){
@@ -881,91 +520,32 @@ driver.whatsapp_number||driver.phone
 );
 
 if(!number){
-showError("WhatsApp number is unavailable.");
+document.getElementById("status").textContent=
+"WhatsApp number is not available.";
 return;
 }
 
 const url="https://wa.me/"+number+
 "?text="+encodeURIComponent(message);
 
+window.open(url,"_blank");
+
+}else if(selectedMethod==="sms"){
+
+if(!driver.phone){
+document.getElementById("status").textContent=
+"Phone number is not available.";
+return;
+}
+
+const url="sms:"+driver.phone+
+"?body="+encodeURIComponent(message);
+
 window.location.href=url;
 
-}else if(selectedMethod==="message"){
-
-const phone=String(driver.phone||"").trim();
-
-if(!phone){
-showError("Phone number is unavailable.");
-return;
-}
-
-window.location.href=
-"sms:"+phone+"?body="+encodeURIComponent(message);
-
 }
 
 }
-
-// CALL ICON
-
-document.getElementById("callButton").addEventListener("click",function(event){
-
-if(!driver||!driver.phone){
-event.preventDefault();
-showError("Phone number is unavailable.");
-}
-
-});
-
-// MESSAGE ICON
-
-document.getElementById("messageButton").addEventListener("click",()=>{
-
-if(!driver)return;
-
-showReasons("message");
-
-});
-
-// WHATSAPP ICON
-
-document.getElementById("whatsappButton").addEventListener("click",()=>{
-
-if(!driver)return;
-
-showReasons("whatsapp");
-
-});
-
-// CUSTOM MESSAGE CONTINUE
-
-document.getElementById("customSendButton").addEventListener("click",()=>{
-
-const message=customInput.value.trim();
-
-if(!message){
-
-showError("Please type a message first.");
-customInput.focus();
-return;
-
-}
-
-sendMessage(message);
-
-});
-
-// BACK BUTTON
-
-document.getElementById("backButton").addEventListener("click",()=>{
-
-reasonSection.classList.add("hidden");
-customBox.classList.add("hidden");
-customInput.value="";
-selectedMethod=null;
-statusBox.textContent="";
-
-});
 
 loadDriver();
 
