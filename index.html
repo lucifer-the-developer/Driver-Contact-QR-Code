@@ -19,6 +19,7 @@
   --muted:#a9b8ca;
   --border:#233b57;
 }
+
 * {box-sizing:border-box}
 
 body {
@@ -59,6 +60,7 @@ body {
   font-weight:bold;
   margin-bottom:30px;
 }
+
 .logo span {color:var(--blue)}
 
 .card {
@@ -135,6 +137,7 @@ button:disabled {opacity:.5;cursor:not-allowed}
   padding:18px 0;
   border-bottom:1px solid var(--border);
 }
+
 .driver:last-child {border:0}
 
 .hidden {display:none}
@@ -145,6 +148,7 @@ button:disabled {opacity:.5;cursor:not-allowed}
   margin-top:12px;
   overflow-wrap:anywhere;
 }
+
 .success {color:#63d99b}
 
 label {
@@ -160,31 +164,31 @@ label {
 }
 
 .qr-area {
-  margin-top:16px;
-  padding:18px;
-  background:#071426;
-  border:1px solid var(--border);
-  border-radius:12px;
+  margin-top:18px;
+  padding:20px;
+  background:linear-gradient(145deg,#071426,#10243d);
+  border:1px solid rgba(80,150,255,.25);
+  border-radius:16px;
   text-align:center;
+  overflow:hidden;
 }
 
-.qr-image {
-  display:inline-flex;
-  justify-content:center;
-  align-items:center;
-  background:white;
-  padding:12px;
-  border-radius:10px;
-  margin:12px auto;
-  min-width:204px;
-  min-height:204px;
-}
-
-.qr-image img,
-.qr-image canvas {
+.qr-area > strong {
   display:block;
-  max-width:100%;
+  font-size:16px;
+  margin-bottom:8px;
+  color:#dcecff;
+}
+
+.qr-preview {
+  display:block;
+  width:100%;
+  max-width:360px;
   height:auto;
+  margin:15px auto;
+  border-radius:10px;
+  box-shadow:0 15px 45px rgba(0,0,0,.4);
+  border:1px solid rgba(255,255,255,.12);
 }
 
 .qr-actions {
@@ -203,24 +207,44 @@ label {
   font-size:12px;
   color:var(--muted);
   overflow-wrap:anywhere;
-  margin-top:10px;
+  margin-top:12px;
+  line-height:1.6;
+}
+
+.qr-note {
+  font-size:12px;
+  color:#9db4d0;
+  margin-top:8px;
 }
 
 @media(max-width:600px) {
   .container {padding:16px}
+
   .login {
     width:100%;
     margin:35px auto;
     padding:22px 18px;
   }
+
   .driver-animation {
     width:125px;
     right:0;
     bottom:5px;
     opacity:.25;
   }
-  .logo {font-size:22px;margin-bottom:20px}
+
+  .logo {
+    font-size:22px;
+    margin-bottom:20px;
+  }
+
   .form-grid {grid-template-columns:1fr}
+
+  .qr-area {padding:12px}
+
+  .qr-preview {
+    max-width:100%;
+  }
 }
 
 @media(prefers-reduced-motion:reduce) {
@@ -241,10 +265,12 @@ label {
 
 <!-- LOGIN -->
 <div id="loginSection" class="card login">
+
   <h2>Admin Login</h2>
   <p class="muted">Sign in to manage your drivers.</p>
 
   <form id="loginForm">
+
     <label>Email Address</label>
     <input type="email" id="email"
            placeholder="Admin email" required>
@@ -257,9 +283,11 @@ label {
             class="primary" style="width:100%">
       Login
     </button>
+
   </form>
 
   <div id="loginMessage" class="message"></div>
+
 </div>
 
 <!-- DASHBOARD -->
@@ -270,7 +298,10 @@ label {
       <h2>Admin Dashboard</h2>
       <p class="muted">Manage your driver accounts</p>
     </div>
-    <button class="secondary" id="logoutButton">Logout</button>
+
+    <button class="secondary" id="logoutButton">
+      Logout
+    </button>
   </div>
 
   <!-- TOTAL DRIVERS -->
@@ -281,6 +312,7 @@ label {
 
   <!-- ADD DRIVER -->
   <div class="card">
+
     <h2>Add New Driver</h2>
     <p class="muted">Create a new driver account.</p>
 
@@ -329,6 +361,7 @@ label {
     </form>
 
     <div id="createMessage" class="message"></div>
+
   </div>
 
   <!-- DRIVER LIST -->
@@ -336,6 +369,7 @@ label {
 
     <div class="top">
       <h2>Driver List</h2>
+
       <button class="secondary" id="refreshButton">
         Refresh
       </button>
@@ -420,9 +454,11 @@ async function checkAdmin() {
 
   if (userError || !user) {
     showLogin();
+
     loginMessage.textContent =
       "Login session error: " +
       (userError?.message || "User not found");
+
     return false;
   }
 
@@ -434,28 +470,36 @@ async function checkAdmin() {
 
   if (error) {
     showLogin();
+
     loginMessage.textContent =
       "Profile database error: " + error.message;
+
     return false;
   }
 
   if (!data) {
     showLogin();
+
     loginMessage.textContent =
       "No profile found for this account.";
+
     return false;
   }
 
   if (String(data.role).trim().toLowerCase() !== "admin") {
     showLogin();
+
     loginMessage.textContent =
       "Admin permission required. Current role: " +
       data.role;
+
     return false;
   }
 
   loginMessage.textContent = "";
+
   showDashboard();
+
   await loadDrivers();
 
   return true;
@@ -481,6 +525,7 @@ document.getElementById("loginForm")
 
   button.disabled = true;
   button.textContent = "Signing in...";
+
   loginMessage.textContent = "";
 
   const {error} = await supabaseClient.auth
@@ -495,6 +540,7 @@ document.getElementById("loginForm")
   }
 
   await checkAdmin();
+
 });
 
 // =================================
@@ -574,16 +620,19 @@ document.getElementById("driverForm")
       );
 
     if (error) {
+
       let details = error.message;
 
       if (error.context) {
         try {
           const response = await error.context.json();
+
           if (response.error) {
             details = response.details
               ? response.error + ": " + response.details
               : response.error;
           }
+
         } catch (_) {}
       }
 
@@ -598,6 +647,7 @@ document.getElementById("driverForm")
 
     createMessage.textContent =
       "Driver account created successfully!";
+
     createMessage.className = "message success";
 
     document.getElementById("driverForm").reset();
@@ -621,64 +671,327 @@ document.getElementById("driverForm")
 });
 
 // =================================
-// QR CODE FUNCTIONS
+// QR CODE URL
 // =================================
 
 function getDriverContactURL(driverId) {
-  return CONTACT_PAGE + "?id=" + encodeURIComponent(driverId);
+
+  return CONTACT_PAGE +
+    "?id=" + encodeURIComponent(driverId);
+
 }
 
-function generateDriverQR(container, driverId) {
+// =================================
+// DRAW ROUNDED RECTANGLE
+// =================================
+
+function roundedRect(ctx,x,y,w,h,r) {
+
+  ctx.beginPath();
+
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+
+  ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+
+  ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+
+  ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y);
+
+  ctx.closePath();
+
+}
+
+// =================================
+// CREATE PREMIUM QR STICKER
+// =================================
+
+async function generateDriverSticker(driverId,driverName) {
 
   if (typeof QRCode === "undefined") {
-    throw new Error("QR Code library could not load. Please refresh the page.");
+    throw new Error(
+      "QR Code library could not load. Please refresh the page."
+    );
   }
-
-  container.innerHTML = "";
 
   const url = getDriverContactURL(driverId);
 
-  new QRCode(container, {
-    text: url,
-    width: 180,
-    height: 180,
-    colorDark: "#071426",
-    colorLight: "#ffffff",
-    correctLevel: QRCode.CorrectLevel.H
+  // Generate QR separately
+  const qrContainer = document.createElement("div");
+
+  new QRCode(qrContainer, {
+    text:url,
+    width:500,
+    height:500,
+    colorDark:"#071426",
+    colorLight:"#ffffff",
+    correctLevel:QRCode.CorrectLevel.H
   });
 
-  return url;
+  let qrCanvas = qrContainer.querySelector("canvas");
+
+  // Fallback if QR library returns an image
+  if (!qrCanvas) {
+
+    const qrImage = qrContainer.querySelector("img");
+
+    if (!qrImage) {
+      throw new Error("Could not generate QR Code.");
+    }
+
+    await new Promise((resolve,reject) => {
+
+      if (qrImage.complete && qrImage.naturalWidth) {
+        resolve();
+      } else {
+        qrImage.onload = resolve;
+        qrImage.onerror = reject;
+      }
+
+    });
+
+    qrCanvas = document.createElement("canvas");
+    qrCanvas.width = 500;
+    qrCanvas.height = 500;
+
+    qrCanvas.getContext("2d").drawImage(
+      qrImage,0,0,500,500
+    );
+
+  }
+
+  // High-resolution sticker canvas
+  const canvas = document.createElement("canvas");
+
+  canvas.width = 1200;
+  canvas.height = 1600;
+
+  const ctx = canvas.getContext("2d");
+
+  // Background gradient
+  const bg = ctx.createLinearGradient(0,0,1200,1600);
+
+  bg.addColorStop(0,"#071426");
+  bg.addColorStop(.45,"#102b4b");
+  bg.addColorStop(1,"#030914");
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,1200,1600);
+
+  // Outer shadow and frame
+  ctx.save();
+
+  ctx.shadowColor = "rgba(47,128,237,.45)";
+  ctx.shadowBlur = 35;
+
+  roundedRect(ctx,45,45,1110,1510,48);
+
+  ctx.fillStyle = "#09182b";
+  ctx.fill();
+
+  ctx.restore();
+
+  // Metallic outer border
+  const silver = ctx.createLinearGradient(50,50,1150,1500);
+
+  silver.addColorStop(0,"#d8e7f7");
+  silver.addColorStop(.35,"#42688e");
+  silver.addColorStop(.65,"#a9c8e8");
+  silver.addColorStop(1,"#315579");
+
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = silver;
+
+  roundedRect(ctx,45,45,1110,1510,48);
+  ctx.stroke();
+
+  // Inner blue border
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(47,128,237,.65)";
+
+  roundedRect(ctx,68,68,1064,1504,36);
+  ctx.stroke();
+
+  // Decorative top line
+  const accent = ctx.createLinearGradient(250,0,950,0);
+
+  accent.addColorStop(0,"#2f80ed");
+  accent.addColorStop(.5,"#d9edff");
+  accent.addColorStop(1,"#2f80ed");
+
+  ctx.fillStyle = accent;
+  roundedRect(ctx,300,135,600,7,4);
+  ctx.fill();
+
+  // Brand
+  ctx.textAlign = "center";
+
+  ctx.font = "bold 86px Arial";
+  ctx.fillStyle = "#f5f9ff";
+
+  ctx.fillText("Driver",600,265);
+
+  const brandWidth =
+    ctx.measureText("Driver").width;
+
+  ctx.font = "bold 86px Arial";
+  ctx.fillStyle = "#4d9aff";
+
+  ctx.fillText("Contact",600+brandWidth/2,265);
+
+  // Small brand line
+  ctx.font = "26px Arial";
+  ctx.fillStyle = "#a9c4e2";
+
+  ctx.fillText("SMART VEHICLE CONTACT SYSTEM",600,325);
+
+  // Scan heading
+  ctx.font = "bold 56px Arial";
+  ctx.fillStyle = "#ffffff";
+
+  ctx.fillText("SCAN TO CONTACT",600,435);
+
+  ctx.font = "bold 64px Arial";
+  ctx.fillStyle = "#55a4ff";
+
+  ctx.fillText("YOUR DRIVER",600,510);
+
+  // QR white panel
+  ctx.save();
+
+  ctx.shadowColor = "rgba(0,0,0,.45)";
+  ctx.shadowBlur = 30;
+
+  roundedRect(ctx,235,575,730,730,30);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+
+  ctx.restore();
+
+  // QR code with quiet white margin
+  ctx.drawImage(qrCanvas,335,675,530,530);
+
+  // Driver name
+  ctx.font = "bold 46px Arial";
+  ctx.fillStyle = "#ffffff";
+
+  const safeName = driverName || "Vehicle Driver";
+
+  let displayName = safeName;
+
+  if (ctx.measureText(displayName).width > 950) {
+    displayName = displayName.substring(0,28) + "...";
+  }
+
+  ctx.fillText(displayName,600,1380);
+
+  // Driver label
+  ctx.font = "25px Arial";
+  ctx.fillStyle = "#9fb9d8";
+
+  ctx.fillText("VEHICLE DRIVER",600,1425);
+
+  // Footer separator
+  ctx.fillStyle = "rgba(100,160,220,.5)";
+  roundedRect(ctx,210,1460,780,3,2);
+  ctx.fill();
+
+  // Contact methods
+  const methods = [
+    {label:"CALL",x:300},
+    {label:"MESSAGE",x:600},
+    {label:"WHATSAPP",x:900}
+  ];
+
+  methods.forEach(method => {
+
+    ctx.beginPath();
+    ctx.arc(method.x,1505,25,0,Math.PI*2);
+
+    ctx.fillStyle = "#173d69";
+    ctx.fill();
+
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#55a4ff";
+    ctx.stroke();
+
+    ctx.font = "bold 18px Arial";
+    ctx.fillStyle = "#dcecff";
+
+    ctx.fillText(method.label,method.x,1545);
+
+  });
+
+  return canvas.toDataURL("image/png");
+
 }
 
-function downloadDriverQR(container, driverName) {
+// =================================
+// SHOW QR STICKER
+// =================================
 
-  const canvas = container.querySelector("canvas");
-  const image = container.querySelector("img");
+async function showDriverSticker(preview,driverId,driverName) {
 
-  let imageURL = "";
+  preview.removeAttribute("src");
+  preview.alt = "Generating QR Sticker...";
 
-  if (canvas) {
-    imageURL = canvas.toDataURL("image/png");
-  } else if (image && image.src) {
-    imageURL = image.src;
+  const stickerURL = await generateDriverSticker(
+    driverId,
+    driverName
+  );
+
+  preview.src = stickerURL;
+  preview.alt = "Premium Driver Contact QR Sticker";
+
+  return stickerURL;
+
+}
+
+// =================================
+// DOWNLOAD PREMIUM STICKER
+// =================================
+
+async function downloadDriverQR(preview,driverId,driverName) {
+
+  let imageURL = preview.dataset.stickerUrl;
+
+  if (!imageURL) {
+
+    imageURL = await showDriverSticker(
+      preview,
+      driverId,
+      driverName
+    );
+
+    preview.dataset.stickerUrl = imageURL;
+
   }
 
   if (!imageURL) {
-    alert("QR Code is not ready. Please try again.");
-    return;
+    throw new Error("QR Sticker is not ready.");
   }
 
   const link = document.createElement("a");
 
   const safeName = (driverName || "Driver")
-    .replace(/[^a-z0-9_-]/gi, "_");
+    .replace(/[^a-z0-9_-]/gi,"_");
 
   link.href = imageURL;
-  link.download = "Driver-QR-" + safeName + ".png";
+
+  link.download =
+    "DriverContact-Premium-QR-" + safeName + ".png";
 
   document.body.appendChild(link);
+
   link.click();
+
   link.remove();
+
 }
 
 // =================================
@@ -702,8 +1015,10 @@ async function loadDrivers() {
     .order("created_at",{ascending:false});
 
   if (error) {
+
     list.textContent = "Could not load drivers.";
     message.textContent = error.message;
+
     return;
   }
 
@@ -723,107 +1038,174 @@ async function loadDrivers() {
     item.className = "driver";
 
     const name = document.createElement("strong");
+
     name.textContent =
       driver.full_name || "Unnamed Driver";
 
     const email = document.createElement("p");
+
     email.className = "muted";
+
     email.textContent =
       "Driver ID: " + driver.user_id;
 
     const phone = document.createElement("p");
+
     phone.className = "muted";
+
     phone.textContent =
       "Phone: " + (driver.phone || "Not added");
 
     const whatsapp = document.createElement("p");
+
     whatsapp.className = "muted";
+
     whatsapp.textContent =
       "WhatsApp: " +
       (driver.whatsapp_number || "Not added");
 
     const reasons = document.createElement("p");
+
     reasons.className = "muted";
 
-    const reasonList = Array.isArray(driver.contact_reasons)
-      ? driver.contact_reasons.join(", ")
-      : "";
+    const reasonList =
+      Array.isArray(driver.contact_reasons)
+        ? driver.contact_reasons.join(", ")
+        : "";
 
     reasons.textContent =
       "Contact Reasons: " + (reasonList || "None selected");
 
     // QR BUTTONS
     const qrActions = document.createElement("div");
+
     qrActions.className = "qr-actions";
 
     const showButton = document.createElement("button");
+
     showButton.className = "primary";
-    showButton.textContent = "Show QR";
+    showButton.textContent = "Show QR Sticker";
 
     const downloadButton = document.createElement("button");
+
     downloadButton.className = "secondary";
-    downloadButton.textContent = "Download QR";
+    downloadButton.textContent = "Download Sticker";
     downloadButton.disabled = true;
 
+    // QR PREVIEW AREA
     const qrArea = document.createElement("div");
+
     qrArea.className = "qr-area hidden";
 
     const qrTitle = document.createElement("strong");
-    qrTitle.textContent = "Driver QR Code";
 
-    const qrImage = document.createElement("div");
-    qrImage.className = "qr-image";
+    qrTitle.textContent = "PREMIUM DRIVER QR STICKER";
+
+    const qrPreview = document.createElement("img");
+
+    qrPreview.className = "qr-preview";
+    qrPreview.alt = "Premium Driver QR Sticker";
+
+    const qrNote = document.createElement("div");
+
+    qrNote.className = "qr-note";
+
+    qrNote.textContent =
+      "High-resolution PNG • Ready to print";
 
     const qrLink = document.createElement("div");
+
     qrLink.className = "qr-link";
-    qrLink.textContent = getDriverContactURL(driver.user_id);
 
-    qrArea.append(qrTitle, qrImage, qrLink);
+    qrLink.textContent =
+      getDriverContactURL(driver.user_id);
 
-    showButton.addEventListener("click", function() {
+    qrArea.append(
+      qrTitle,
+      qrPreview,
+      qrNote,
+      qrLink
+    );
 
-      try {
+    // SHOW / HIDE QR
+    showButton.addEventListener("click",async function() {
 
-        if (qrArea.classList.contains("hidden")) {
+      if (qrArea.classList.contains("hidden")) {
 
-          qrArea.classList.remove("hidden");
+        qrArea.classList.remove("hidden");
 
-          generateDriverQR(qrImage, driver.user_id);
+        showButton.disabled = true;
+        showButton.textContent = "Generating...";
+
+        try {
+
+          const stickerURL = await showDriverSticker(
+            qrPreview,
+            driver.user_id,
+            driver.full_name
+          );
+
+          qrPreview.dataset.stickerUrl = stickerURL;
 
           downloadButton.disabled = false;
-          showButton.textContent = "Hide QR";
 
-        } else {
+          showButton.textContent = "Hide Sticker";
+
+        } catch(error) {
+
+          message.textContent = error.message;
 
           qrArea.classList.add("hidden");
-          showButton.textContent = "Show QR";
+
+          showButton.textContent = "Show QR Sticker";
+
+        } finally {
+
+          showButton.disabled = false;
 
         }
 
-      } catch(error) {
-        message.textContent = error.message;
+      } else {
+
+        qrArea.classList.add("hidden");
+
+        showButton.textContent = "Show QR Sticker";
+
       }
 
     });
 
-    downloadButton.addEventListener("click", function() {
+    // DOWNLOAD QR STICKER
+    downloadButton.addEventListener("click",async function() {
+
+      downloadButton.disabled = true;
+      downloadButton.textContent = "Preparing...";
 
       try {
 
-        if (!qrImage.querySelector("canvas") &&
-            !qrImage.querySelector("img")) {
-          generateDriverQR(qrImage, driver.user_id);
-        }
-
-        downloadDriverQR(qrImage, driver.full_name);
+        await downloadDriverQR(
+          qrPreview,
+          driver.user_id,
+          driver.full_name
+        );
 
       } catch(error) {
+
         message.textContent = error.message;
+
+      } finally {
+
+        downloadButton.disabled = false;
+        downloadButton.textContent = "Download Sticker";
+
       }
 
     });
 
-    qrActions.append(showButton, downloadButton);
+    qrActions.append(
+      showButton,
+      downloadButton
+    );
 
     item.append(
       name,
