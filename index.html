@@ -810,7 +810,7 @@ function roundedRect(ctx,x,y,w,h,r) {
 }
 
 // =================================
-// CREATE PREMIUM QR STICKER
+// CREATE BLACK & WHITE QR STICKER
 // =================================
 
 async function generateDriverSticker(
@@ -826,20 +826,20 @@ async function generateDriverSticker(
   }
 
   await document.fonts.load('700 64px "Montserrat"');
-  await document.fonts.load('800 100px "Montserrat"');
-  await document.fonts.load('600 72px "Cormorant Garamond"');
+  await document.fonts.load('800 90px "Montserrat"');
+  await document.fonts.load('600 64px "Cormorant Garamond"');
   await document.fonts.load('600 40px "Oswald"');
-  await document.fonts.load('700 40px "Oswald"');
 
   const url = getDriverContactURL(driverId);
 
+  // Generate QR Code
   const qrContainer = document.createElement("div");
 
   new QRCode(qrContainer, {
     text:url,
     width:500,
     height:500,
-    colorDark:"#071426",
+    colorDark:"#000000",
     colorLight:"#ffffff",
     correctLevel:QRCode.CorrectLevel.H
   });
@@ -875,6 +875,7 @@ async function generateDriverSticker(
 
   }
 
+  // Create sticker canvas
   const canvas = document.createElement("canvas");
 
   canvas.width = 1200;
@@ -882,128 +883,124 @@ async function generateDriverSticker(
 
   const ctx = canvas.getContext("2d");
 
-  const bg = ctx.createLinearGradient(0,0,1200,1600);
-
-  bg.addColorStop(0,"#071426");
-  bg.addColorStop(.45,"#102b4b");
-  bg.addColorStop(1,"#030914");
-
-  ctx.fillStyle = bg;
+  // BLACK BACKGROUND
+  ctx.fillStyle = "#050505";
   ctx.fillRect(0,0,1200,1600);
 
-  const glow = ctx.createRadialGradient(
-    600,750,100,
-    600,750,850
-  );
+  // OUTER ROUNDED STICKER
+  roundedRect(ctx,35,35,1130,1530,55);
 
-  glow.addColorStop(0,"rgba(47,128,237,.18)");
-  glow.addColorStop(1,"rgba(3,9,20,0)");
-
-  ctx.fillStyle = glow;
-  ctx.fillRect(0,0,1200,1600);
-
-  ctx.save();
-
-  ctx.shadowColor = "rgba(47,128,237,.4)";
-  ctx.shadowBlur = 35;
-
-  roundedRect(ctx,45,45,1110,1510,48);
-
-  ctx.fillStyle = "#09182b";
+  ctx.fillStyle = "#050505";
   ctx.fill();
 
-  ctx.restore();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = "#ffffff";
 
-  const silver = ctx.createLinearGradient(
-    50,50,1150,1500
-  );
-
-  silver.addColorStop(0,"#e7f1fc");
-  silver.addColorStop(.25,"#7897b8");
-  silver.addColorStop(.5,"#dce9f6");
-  silver.addColorStop(.75,"#587a9e");
-  silver.addColorStop(1,"#d4e3f2");
-
-  ctx.lineWidth = 8;
-  ctx.strokeStyle = silver;
-
-  roundedRect(ctx,45,45,1110,1510,48);
+  roundedRect(ctx,35,35,1130,1530,55);
   ctx.stroke();
 
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "rgba(47,128,237,.65)";
+  // INNER BORDER
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(255,255,255,.35)";
 
-  roundedRect(ctx,68,68,1064,1464,36);
+  roundedRect(ctx,58,58,1084,1484,38);
   ctx.stroke();
-
-  const accent = ctx.createLinearGradient(
-    250,0,950,0
-  );
-
-  accent.addColorStop(0,"#2f80ed");
-  accent.addColorStop(.5,"#e8f4ff");
-  accent.addColorStop(1,"#2f80ed");
-
-  ctx.fillStyle = accent;
-
-  roundedRect(ctx,300,115,600,6,3);
-  ctx.fill();
 
   ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
+  ctx.textBaseline = "middle";
 
-  ctx.font = '700 66px "Montserrat"';
-  ctx.fillStyle = "#c5d4e5";
+  // TOP TITLE
+  ctx.font = '800 76px "Montserrat"';
+  ctx.fillStyle = "#ffffff";
 
-  ctx.fillText("SCAN TO CONTACT",600,330);
+  ctx.fillText("CONTACT DRIVER",600,185);
 
-  const headingGradient = ctx.createLinearGradient(
-    300,0,900,0
+  // DOWN ARROW BELOW CONTACT DRIVER
+  ctx.beginPath();
+
+  ctx.moveTo(575,260);
+  ctx.lineTo(600,285);
+  ctx.lineTo(625,260);
+
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 9;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // QR WHITE PANEL
+  const panelX = 190;
+  const panelY = 355;
+  const panelSize = 820;
+
+  roundedRect(
+    ctx,
+    panelX,
+    panelY,
+    panelSize,
+    panelSize,
+    28
   );
-
-  headingGradient.addColorStop(0,"#91b5d9");
-  headingGradient.addColorStop(.5,"#edf4fc");
-  headingGradient.addColorStop(1,"#91b5d9");
-
-  ctx.font = '800 94px "Montserrat"';
-  ctx.fillStyle = headingGradient;
-
-  ctx.fillText("YOUR DRIVER",600,435);
-
-  ctx.save();
-
-  ctx.shadowColor = "rgba(0,0,0,.5)";
-  ctx.shadowBlur = 35;
-
-  roundedRect(ctx,185,500,830,790,35);
 
   ctx.fillStyle = "#ffffff";
   ctx.fill();
 
-  ctx.shadowColor = "transparent";
-  ctx.lineWidth = 7;
-  ctx.strokeStyle = "#4b9aff";
-  roundedRect(ctx,185,500,830,790,35);
-  ctx.stroke();
-
-  ctx.restore();
-
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = "rgba(47,128,237,.35)";
-  roundedRect(ctx,265,580,670,670,18);
-  ctx.stroke();
+  // QR CODE
+  const qrSize = 650;
+  const qrX = 275;
+  const qrY = 440;
 
   ctx.drawImage(
     qrCanvas,
-    285,600,
-    630,630
+    qrX,
+    qrY,
+    qrSize,
+    qrSize
   );
 
+  // FOUR WHITE CORNER FRAMES
+  const cornerLength = 75;
+  const offset = 25;
+
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 13;
+  ctx.lineCap = "square";
+  ctx.lineJoin = "miter";
+
+  // TOP LEFT
+  ctx.beginPath();
+  ctx.moveTo(panelX-offset,panelY+cornerLength);
+  ctx.lineTo(panelX-offset,panelY-offset);
+  ctx.lineTo(panelX+cornerLength,panelY-offset);
+  ctx.stroke();
+
+  // TOP RIGHT
+  ctx.beginPath();
+  ctx.moveTo(panelX+panelSize-cornerLength,panelY-offset);
+  ctx.lineTo(panelX+panelSize+offset,panelY-offset);
+  ctx.lineTo(panelX+panelSize+offset,panelY+cornerLength);
+  ctx.stroke();
+
+  // BOTTOM LEFT
+  ctx.beginPath();
+  ctx.moveTo(panelX-offset,panelY+panelSize-cornerLength);
+  ctx.lineTo(panelX-offset,panelY+panelSize+offset);
+  ctx.lineTo(panelX+cornerLength,panelY+panelSize+offset);
+  ctx.stroke();
+
+  // BOTTOM RIGHT
+  ctx.beginPath();
+  ctx.moveTo(panelX+panelSize-cornerLength,panelY+panelSize+offset);
+  ctx.lineTo(panelX+panelSize+offset,panelY+panelSize+offset);
+  ctx.lineTo(panelX+panelSize+offset,panelY+panelSize-cornerLength);
+  ctx.stroke();
+
+  // DRIVER NAME
   const safeName = driverName || "Vehicle Driver";
 
   let displayName = safeName;
 
-  ctx.font = '600 72px "Cormorant Garamond"';
+  ctx.font = '600 64px "Cormorant Garamond"';
 
   while (
     ctx.measureText(displayName).width > 980 &&
@@ -1016,51 +1013,72 @@ async function generateDriverSticker(
     displayName = displayName.trim() + "...";
   }
 
-  const nameGradient = ctx.createLinearGradient(
-    300,0,900,0
-  );
+  ctx.fillStyle = "#ffffff";
+  ctx.font = '600 64px "Cormorant Garamond"';
 
-  nameGradient.addColorStop(0,"#9ebbd9");
-  nameGradient.addColorStop(.5,"#f0f5fc");
-  nameGradient.addColorStop(1,"#9ebbd9");
+  ctx.fillText(displayName,600,1260);
 
-  ctx.font = '600 72px "Cormorant Garamond"';
-  ctx.fillStyle = nameGradient;
-
-  ctx.fillText(displayName,600,1385);
-
+  // VEHICLE NUMBER
   const safeVehicleNumber =
     (vehicleNumber || "").trim();
 
   if (safeVehicleNumber) {
 
-    const vehicleText =
-      "VEHICLE NO. " + safeVehicleNumber;
-
     ctx.font = '600 40px "Oswald"';
-
-    ctx.fillStyle = "#b9d7f5";
+    ctx.fillStyle = "#cccccc";
 
     ctx.fillText(
-      vehicleText,
+      "VEHICLE NO. " + safeVehicleNumber,
       600,
-      1455
+      1325
     );
 
   }
 
-  const bottomAccent = ctx.createLinearGradient(
-    300,0,900,0
+  // SCAN ME SPEECH BUBBLE
+  const bubbleX = 390;
+  const bubbleY = 1400;
+  const bubbleW = 420;
+  const bubbleH = 105;
+  const bubbleR = 28;
+
+  // BUBBLE BODY
+  roundedRect(
+    ctx,
+    bubbleX,
+    bubbleY,
+    bubbleW,
+    bubbleH,
+    bubbleR
   );
 
-  bottomAccent.addColorStop(0,"#2f80ed");
-  bottomAccent.addColorStop(.5,"#dcecff");
-  bottomAccent.addColorStop(1,"#2f80ed");
-
-  ctx.fillStyle = bottomAccent;
-
-  roundedRect(ctx,300,1500,600,6,3);
+  ctx.fillStyle = "#ffffff";
   ctx.fill();
+
+  // UPWARD BUBBLE TAIL
+  // The tail points UP towards the QR code.
+  ctx.beginPath();
+
+  ctx.moveTo(555,bubbleY);
+  ctx.lineTo(600,bubbleY-38);
+  ctx.lineTo(645,bubbleY);
+
+  ctx.closePath();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+
+  // SCAN ME TEXT
+  ctx.font = '800 52px "Montserrat"';
+  ctx.fillStyle = "#050505";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  ctx.fillText(
+    "SCAN ME",
+    600,
+    bubbleY + bubbleH/2
+  );
 
   return canvas.toDataURL("image/png");
 
@@ -1087,14 +1105,14 @@ async function showDriverSticker(
   );
 
   preview.src = stickerURL;
-  preview.alt = "Premium Driver Contact QR Sticker";
+  preview.alt = "Black and White Driver Contact QR Sticker";
 
   return stickerURL;
 
 }
 
 // =================================
-// DOWNLOAD PREMIUM STICKER
+// DOWNLOAD STICKER
 // =================================
 
 async function downloadDriverQR(
@@ -1131,7 +1149,7 @@ async function downloadDriverQR(
   link.href = imageURL;
 
   link.download =
-    "DriverContact-Premium-QR-" + safeName + ".png";
+    "DriverContact-QR-" + safeName + ".png";
 
   document.body.appendChild(link);
 
@@ -1145,80 +1163,147 @@ async function downloadDriverQR(
 // ADMIN DRIVER MANAGEMENT ACTIONS
 // =================================
 
-async function callManageDriver(action, payload) {
-  const { data: { session }, error: sessionError } =
+async function callManageDriver(action,payload) {
+
+  const {data:{session},error:sessionError} =
     await supabaseClient.auth.getSession();
 
   if (sessionError || !session) {
     throw new Error("Admin session expired. Please login again.");
   }
 
-  const { data, error } = await supabaseClient.functions.invoke(
-    "manage-driver",
-    {
-      body: { action, ...payload },
-      headers: { Authorization: `Bearer ${session.access_token}` }
-    }
-  );
+  const {data,error} =
+    await supabaseClient.functions.invoke(
+      "manage-driver",
+      {
+        body:{action,...payload},
+        headers:{
+          Authorization:`Bearer ${session.access_token}`
+        }
+      }
+    );
 
   if (error) {
-    let details = error.message || "Driver management request failed.";
+
+    let details =
+      error.message || "Driver management request failed.";
+
     if (error.context) {
       try {
         const response = await error.context.json();
-        if (response.error) details = response.error;
+
+        if (response.error) {
+          details = response.error;
+        }
+
       } catch (_) {}
     }
+
     throw new Error(details);
   }
 
   if (!data || !data.success) {
-    throw new Error(data?.error || "Driver management request failed.");
+    throw new Error(
+      data?.error || "Driver management request failed."
+    );
   }
 
   return data;
+
 }
+
+// =================================
+// OPEN EDIT DRIVER
+// =================================
 
 function openEditDriver(driver) {
-  document.getElementById("editDriverId").value = driver.user_id;
-  document.getElementById("editDriverName").value = driver.full_name || "";
-  document.getElementById("editDriverVehicle").value = driver.vehicle_number || "";
-  document.getElementById("editDriverPhone").value = driver.phone || "";
-  document.getElementById("editDriverWhatsapp").value = driver.whatsapp_number || "";
+
+  document.getElementById("editDriverId").value =
+    driver.user_id;
+
+  document.getElementById("editDriverName").value =
+    driver.full_name || "";
+
+  document.getElementById("editDriverVehicle").value =
+    driver.vehicle_number || "";
+
+  document.getElementById("editDriverPhone").value =
+    driver.phone || "";
+
+  document.getElementById("editDriverWhatsapp").value =
+    driver.whatsapp_number || "";
+
   document.getElementById("editDriverReasons").value =
-    Array.isArray(driver.contact_reasons) ? driver.contact_reasons.join("\n") : "";
+    Array.isArray(driver.contact_reasons)
+      ? driver.contact_reasons.join("\n")
+      : "";
+
   document.getElementById("editMessage").textContent = "";
   document.getElementById("editMessage").className = "message";
-  document.getElementById("editModal").classList.remove("hidden");
+
+  document.getElementById("editModal")
+    .classList.remove("hidden");
+
 }
+
+// =================================
+// CLOSE EDIT DRIVER
+// =================================
 
 function closeEditDriver() {
-  document.getElementById("editModal").classList.add("hidden");
+
+  document.getElementById("editModal")
+    .classList.add("hidden");
+
   document.getElementById("editDriverForm").reset();
+
 }
 
-document.getElementById("closeEditButton").addEventListener("click", closeEditDriver);
-document.getElementById("cancelEditButton").addEventListener("click", closeEditDriver);
+document.getElementById("closeEditButton")
+.addEventListener("click",closeEditDriver);
+
+document.getElementById("cancelEditButton")
+.addEventListener("click",closeEditDriver);
 
 // =================================
 // SAVE DRIVER EDITS
 // =================================
 
-document.getElementById("editDriverForm").addEventListener("submit", async function(e) {
+document.getElementById("editDriverForm")
+.addEventListener("submit",async function(e) {
+
   e.preventDefault();
 
-  const button = document.getElementById("saveEditButton");
-  const message = document.getElementById("editMessage");
-  const userId = document.getElementById("editDriverId").value;
-  const fullName = document.getElementById("editDriverName").value.trim();
-  const vehicleNumber = document.getElementById("editDriverVehicle").value.trim();
-  const phone = document.getElementById("editDriverPhone").value.trim();
-  const whatsapp = document.getElementById("editDriverWhatsapp").value.trim();
-  const contactReasons = document.getElementById("editDriverReasons").value
-    .split(/\r?\n/).map(reason => reason.trim()).filter(Boolean);
+  const button =
+    document.getElementById("saveEditButton");
+
+  const message =
+    document.getElementById("editMessage");
+
+  const userId =
+    document.getElementById("editDriverId").value;
+
+  const fullName =
+    document.getElementById("editDriverName").value.trim();
+
+  const vehicleNumber =
+    document.getElementById("editDriverVehicle").value.trim();
+
+  const phone =
+    document.getElementById("editDriverPhone").value.trim();
+
+  const whatsapp =
+    document.getElementById("editDriverWhatsapp").value.trim();
+
+  const contactReasons =
+    document.getElementById("editDriverReasons").value
+      .split(/\r?\n/)
+      .map(reason => reason.trim())
+      .filter(Boolean);
 
   if (!fullName || !phone) {
-    message.textContent = "Full name and phone number are required.";
+    message.textContent =
+      "Full name and phone number are required.";
     return;
   }
 
@@ -1227,26 +1312,40 @@ document.getElementById("editDriverForm").addEventListener("submit", async funct
   message.textContent = "";
 
   try {
-    await callManageDriver("update", {
-      user_id: userId,
-      full_name: fullName,
-      vehicle_number: vehicleNumber,
+
+    await callManageDriver("update",{
+      user_id:userId,
+      full_name:fullName,
+      vehicle_number:vehicleNumber,
       phone,
-      whatsapp_number: whatsapp || phone,
-      contact_reasons: contactReasons
+      whatsapp_number:whatsapp || phone,
+      contact_reasons:contactReasons
     });
 
     closeEditDriver();
-    const dashboardMessage = document.getElementById("dashboardMessage");
-    dashboardMessage.textContent = "Driver details updated successfully.";
+
+    const dashboardMessage =
+      document.getElementById("dashboardMessage");
+
+    dashboardMessage.textContent =
+      "Driver details updated successfully.";
+
     dashboardMessage.className = "message success";
+
     await loadDrivers();
-  } catch (error) {
-    message.textContent = error.message || "Could not update driver.";
+
+  } catch(error) {
+
+    message.textContent =
+      error.message || "Could not update driver.";
+
   } finally {
+
     button.disabled = false;
     button.textContent = "Save Changes";
+
   }
+
 });
 
 // =================================
@@ -1254,26 +1353,47 @@ document.getElementById("editDriverForm").addEventListener("submit", async funct
 // =================================
 
 async function deleteDriver(driver) {
-  const driverName = driver.full_name || "this driver";
+
+  const driverName =
+    driver.full_name || "this driver";
+
   const confirmed = window.confirm(
     `Permanently delete ${driverName}?\n\nThis removes the driver's contact details, profile and login account. The old QR code will no longer work. This action cannot be undone.`
   );
 
   if (!confirmed) return;
 
-  const dashboardMessage = document.getElementById("dashboardMessage");
-  dashboardMessage.textContent = "Deleting driver account...";
+  const dashboardMessage =
+    document.getElementById("dashboardMessage");
+
+  dashboardMessage.textContent =
+    "Deleting driver account...";
+
   dashboardMessage.className = "message";
 
   try {
-    await callManageDriver("delete", { user_id: driver.user_id });
-    dashboardMessage.textContent = `${driverName} and the associated account were permanently deleted.`;
+
+    await callManageDriver(
+      "delete",
+      {user_id:driver.user_id}
+    );
+
+    dashboardMessage.textContent =
+      `${driverName} and the associated account were permanently deleted.`;
+
     dashboardMessage.className = "message success";
+
     await loadDrivers();
-  } catch (error) {
-    dashboardMessage.textContent = error.message || "Could not delete driver.";
+
+  } catch(error) {
+
+    dashboardMessage.textContent =
+      error.message || "Could not delete driver.";
+
     dashboardMessage.className = "message";
+
   }
+
 }
 
 // =================================
@@ -1361,14 +1481,25 @@ async function loadDrivers() {
     const editButton = document.createElement("button");
     editButton.className = "secondary";
     editButton.textContent = "Edit Details";
-    editButton.addEventListener("click", () => openEditDriver(driver));
+
+    editButton.addEventListener(
+      "click",
+      () => openEditDriver(driver)
+    );
 
     const deleteButton = document.createElement("button");
     deleteButton.className = "danger";
     deleteButton.textContent = "Delete Driver";
-    deleteButton.addEventListener("click", () => deleteDriver(driver));
 
-    driverActions.append(editButton, deleteButton);
+    deleteButton.addEventListener(
+      "click",
+      () => deleteDriver(driver)
+    );
+
+    driverActions.append(
+      editButton,
+      deleteButton
+    );
 
     // QR BUTTONS
     const qrActions = document.createElement("div");
@@ -1393,12 +1524,12 @@ async function loadDrivers() {
 
     const qrTitle = document.createElement("strong");
 
-    qrTitle.textContent = "PREMIUM DRIVER QR STICKER";
+    qrTitle.textContent = "DRIVER CONTACT QR STICKER";
 
     const qrPreview = document.createElement("img");
 
     qrPreview.className = "qr-preview";
-    qrPreview.alt = "Premium Driver QR Sticker";
+    qrPreview.alt = "Driver Contact QR Sticker";
 
     const qrNote = document.createElement("div");
 
@@ -1422,88 +1553,94 @@ async function loadDrivers() {
     );
 
     // SHOW / HIDE QR
-    showButton.addEventListener("click",async function() {
+    showButton.addEventListener(
+      "click",
+      async function() {
 
-      if (qrArea.classList.contains("hidden")) {
+        if (qrArea.classList.contains("hidden")) {
 
-        qrArea.classList.remove("hidden");
+          qrArea.classList.remove("hidden");
 
-        showButton.disabled = true;
-        showButton.textContent = "Generating...";
+          showButton.disabled = true;
+          showButton.textContent = "Generating...";
+
+          try {
+
+            const stickerURL = await showDriverSticker(
+              qrPreview,
+              driver.user_id,
+              driver.full_name,
+              driver.vehicle_number
+            );
+
+            qrPreview.dataset.stickerUrl = stickerURL;
+
+            downloadButton.disabled = false;
+
+            showButton.textContent = "Hide Sticker";
+
+          } catch(error) {
+
+            message.textContent = error.message;
+
+            qrArea.classList.add("hidden");
+
+            showButton.textContent = "Show QR Sticker";
+
+          } finally {
+
+            showButton.disabled = false;
+
+          }
+
+        } else {
+
+          qrArea.classList.add("hidden");
+
+          showButton.textContent = "Show QR Sticker";
+
+        }
+
+      }
+    );
+
+    // DOWNLOAD QR STICKER
+    downloadButton.addEventListener(
+      "click",
+      async function() {
+
+        downloadButton.disabled = true;
+        downloadButton.textContent = "Preparing...";
 
         try {
 
-          const stickerURL = await showDriverSticker(
+          await downloadDriverQR(
             qrPreview,
             driver.user_id,
             driver.full_name,
             driver.vehicle_number
           );
 
-          qrPreview.dataset.stickerUrl = stickerURL;
-
-          downloadButton.disabled = false;
-
-          showButton.textContent = "Hide Sticker";
-
         } catch(error) {
 
           message.textContent = error.message;
 
-          qrArea.classList.add("hidden");
-
-          showButton.textContent = "Show QR Sticker";
-
         } finally {
 
-          showButton.disabled = false;
+          downloadButton.disabled = false;
+          downloadButton.textContent = "Download Sticker";
 
         }
 
-      } else {
-
-        qrArea.classList.add("hidden");
-
-        showButton.textContent = "Show QR Sticker";
-
       }
-
-    });
-
-    // DOWNLOAD QR STICKER
-    downloadButton.addEventListener("click",async function() {
-
-      downloadButton.disabled = true;
-      downloadButton.textContent = "Preparing...";
-
-      try {
-
-        await downloadDriverQR(
-          qrPreview,
-          driver.user_id,
-          driver.full_name,
-          driver.vehicle_number
-        );
-
-      } catch(error) {
-
-        message.textContent = error.message;
-
-      } finally {
-
-        downloadButton.disabled = false;
-        downloadButton.textContent = "Download Sticker";
-
-      }
-
-    });
+    );
 
     qrActions.append(
       showButton,
       downloadButton
     );
 
-    // Contact Reasons display intentionally removed from Admin Driver List.
+    // Contact Reasons display intentionally removed.
     // Edit Details still supports managing Contact Reasons.
 
     item.append(
